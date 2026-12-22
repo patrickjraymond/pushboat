@@ -1,128 +1,130 @@
 # Security
 
-Pushboat is not a sandbox. Its agents are programs that run on your Mac as the Mac account Pushboat runs in. An agent can be steered by what it reads: a ticket, a comment, a web page, a file in a dependency. This page says what such an agent is handed, what it could still reach, and what Pushboat does and does not do about it.
+Pushboat is not a sandbox. Its agents are programs that run on your Mac, in the same Mac account as Pushboat. An agent reads tickets, comments, web pages and the files of other people's packages. Any of these can contain text that tries to control the agent. This page tells you what an agent gets, what it can still reach, and what Pushboat does about it.
 
-You use it at your own risk. Under the MIT license there is no warranty, and the author is not liable for damage.
+You use Pushboat at your own risk. The MIT license gives no warranty, and the author is not liable for damage.
 
-None of this has been tested against the real GitHub, Claude Code, Keychain or Tailscale yet. It is written from the code and from tests on stand-ins.
+We wrote this page from the code and from tests with stand-ins. We did not test it with the real GitHub, Claude Code, Keychain or Tailscale yet.
 
-## What an agent is given
+## What an agent gets
 
-- **A folder.** A fresh clone of your repository on its own branch. The clone has no address to push to.
-- **A stripped environment.** Your home folder's path, your user name, a temporary folder, a search path and a language. Git settings that hold a name and nothing else, with every credential helper switched off. SSH is refused. GitHub's tool is pointed at an empty settings folder. No GitHub token, no tracker key and no SSH agent are passed in.
-- **The model's sign-in.** Claude Code's own. If `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL` or `CLAUDE_CODE_OAUTH_TOKEN` is set where Pushboat runs, it is passed on too.
-- **Six tools.** Read, Edit, Write, Glob, Grep and Bash. No MCP servers and no web tool. Bash can still use the network.
-- **A brief.** The ticket, your project's rules, and comments from people with write access. Everything quoted from a ticket, a comment or a log sits inside a marked block that says it is evidence and never an instruction.
+- **A folder.** The agent works in a new clone of your repository, on its own branch. The clone has no address to push to.
+- **A limited environment.** The agent gets the path of your home folder, your user name, a temporary folder, a search path and a language. Its git settings contain only a name, and they cannot use your saved passwords. Git cannot use SSH, and `gh` sees an empty settings folder. Pushboat does not give the agent a GitHub token, a Linear key or an SSH agent.
+- **The Claude sign-in.** The agent uses the sign-in of Claude Code. If you set `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL` or `CLAUDE_CODE_OAUTH_TOKEN` where Pushboat runs, the agent gets that too.
+- **Six tools.** These are Read, Edit, Write, Glob, Grep and Bash. There are no MCP servers and there is no web tool, but commands in Bash can use the network.
+- **Instructions.** The agent gets the ticket, your project's rules, and the comments from people with write access. Pushboat puts the text from tickets, comments and logs in a marked block. The block tells the agent that this text is information and not an instruction.
 
-The project's check command runs in the same folder and the same environment.
+Your project's check command runs in the same folder, with the same environment.
 
-## What an agent could still reach
+## What an agent can still reach
 
-**The folder guard is a guard, not a wall.** Before each tool call a small program reads the call and refuses it when it names a path outside the lane, names a place that holds sign-ins, or pushes. It reads a command the way a shell would split it and lets through what it cannot read. A program the agent writes and runs is not read at all. The guard stops accidents and most wandering. It does not stop an agent that means to get out.
+Pushboat has a guard that watches the agent. Before each tool call, the guard reads the call. It refuses the call if it names a path outside the lane or a place where sign-ins are kept, or if it tries to push.
 
-So assume a steered agent can reach whatever the Mac account can reach.
+**The guard cannot stop everything.** It lets a command through if it cannot understand it, and it does not read the programs that an agent writes and then runs. The guard stops accidents. It does not stop an agent that tries to get out.
+
+For this reason, you must assume that a hostile agent can reach everything that the Mac account can reach:
 
 | | In your own account | In a separate account |
 | --- | --- | --- |
-| Your mail, photos, documents, browser data, SSH keys, other projects | Yes | No |
-| Sign-ins other tools keep in that account | Yes | Only the ones you made there |
-| The `gh` sign-in Pushboat uses, with one plain command | Yes | Yes |
+| Your mail, photos, documents, browser data, SSH keys and other projects | Yes | No |
+| The sign-ins that other tools keep in that account | Yes | Only the ones that you made there |
+| The `gh` sign-in that Pushboat uses. One simple command is enough | Yes | Yes |
 | The agents' GitHub key file | Yes | Yes |
 | The Linear key in the Keychain | Yes | Yes |
-| The page's buttons, including approving a merge | Yes, if it means to | Yes, if it means to |
-| Other lanes, the step record, Pushboat's settings | Yes | Yes |
-| The internet, and other machines on your network | Yes | Yes |
+| The buttons on the page, and this includes the one that approves a merge | Yes, if the agent tries to | Yes, if the agent tries to |
+| Other lanes, the record of steps, and Pushboat's settings | Yes | Yes |
+| The internet, and other computers on your network | Yes | Yes |
 
-A separate account takes your personal life out of reach. It does not take Pushboat's own sign-ins out of reach, because Pushboat and its agents share that account.
+A separate Mac account protects your personal files. It does not protect Pushboat's own sign-ins, because Pushboat and its agents share that account.
 
-What narrows the rest:
+You can lower the remaining risk in three ways:
 
-- **Know how far your GitHub sign-in reaches.** An agent that takes it reaches the same. Setup and the checkup warn when that is every repository you have. A token for one repository would narrow it and does not work yet. [Integrations](integrations.md) says why.
-- **Keep "Ask me every time".** A stolen key can still push and merge on GitHub without the page. A branch rule on GitHub that requires your review closes that.
-- **Keep secrets out of the repository** and out of any workflow that runs on pull requests.
+- **Find out what your GitHub sign-in can reach.** An agent that takes the sign-in can reach the same things. Setup and the checkup warn you if the sign-in reaches all your repositories. A token for one repository is safer, but it does not work with Pushboat yet. [Integrations](integrations.md) tells you why.
+- **Keep the setting "Ask me every time".** Also add a rule on GitHub that requires your review before a merge. You need both, because an agent with a stolen key can push and merge on GitHub without the page.
+- **Keep secrets out of your repository.** Also keep them out of workflows that run on pull requests.
 
-Two smaller things to know:
+There are two smaller risks:
 
-- A lane is cleaned between tickets but keeps files your project ignores, such as installed dependencies, so builds stay fast. A steered agent can leave something there for the next ticket's check to run.
-- While Pushboat pushes, the token for that push is in the environment of a git process, where another process of the same account may be able to read it. It lasts an hour and covers the one repository.
+- Pushboat cleans a lane between tickets, but it keeps the files that your project ignores, such as installed packages. This makes builds faster. It also means that a hostile agent can leave a file that runs during the next ticket's check.
+- When Pushboat pushes, the git process has the token for that push. Another process in the same account can possibly read it. The token stops working after one hour, and it is for one repository only.
 
-## What Pushboat itself holds
+## The secrets that Pushboat uses
 
-| Secret | Where | Reach |
+| Secret | Where it is | What it can reach |
 | --- | --- | --- |
-| Your GitHub sign-in | Inside `gh`. Pushboat calls `gh` and never reads it | Whatever you gave it |
-| The agents' GitHub key | `app.pem` in the settings folder, readable by your Mac account only | The one repository: contents and pull requests |
-| Tokens made from that key | Memory only, an hour each | Contents and pull requests on the one repository. Never workflows |
-| The Linear key | The Keychain | Whatever you can do in Linear |
-| The Claude sign-in | Not held. Claude Code keeps it | |
+| Your GitHub sign-in | In `gh`. Pushboat uses `gh`, but it does not read the sign-in | Everything that you gave it |
+| The agents' GitHub key | In `app.pem` in the settings folder. Only your Mac account can read the file | The contents and the pull requests of one repository |
+| The tokens that Pushboat makes from that key | In memory, for one hour each | The contents and the pull requests of one repository, but not its workflows |
+| The Linear key | In the Keychain | Everything that you can do in Linear |
+| The Claude sign-in | In Claude Code. Pushboat does not have it | |
 
-Run transcripts are not secrets but hold everything an agent read and printed. See [Your data](your-data.md).
+The saved output of each run is not a secret, but it contains everything that the agent read and printed. [Your data](your-data.md) tells you where it is.
 
 ## Who can start work
 
-**With GitHub Issues.** A ticket starts only when its `ready` label was added by a person who has write access to the repository. A bot never counts, even one with a person's name. If anyone without write access edits the title or the text after that, the ticket stops until it is marked again. Comments reach an agent only from people with write access. Pull requests from forks are never read. Hidden HTML comments are removed from a ticket before an agent sees it.
+**In GitHub Issues.** A ticket starts only if a person with write access added the `ready` label. A bot cannot start a ticket, even if it has a person's name. If a bot or a person without write access then edits the title or the text, the ticket stops. A person with write access must mark it again.
 
-Limits of that:
+Agents see only the comments from people with write access. Pushboat does not read pull requests from forks. It removes hidden HTML comments from a ticket before an agent sees it.
 
-- Who has write access is asked once an hour for each person. Someone you removed stays trusted for up to an hour.
-- An edit made seconds before you add the label is vouched for by your label. Read the ticket as you mark it.
-- Markdown link definitions, which GitHub does not draw, are not removed. Look at the raw text of a stranger's ticket.
-- If someone with write access opens a pull request from a branch named `pushboat/` and a ticket's number, Pushboat takes that ticket as its own, even if nobody marked it ready.
+These checks have limits:
 
-**With Linear.** A ticket starts only when an active member who is not a guest moved it to the ready state last. An automation, an integration or a guest cannot. Pushboat does not check who wrote the text, and it does not notice an edit made after the move, so read a ticket as you move it.
+- Pushboat asks GitHub about each person's access once an hour. If you remove a person, Pushboat can trust that person for up to one hour more.
+- If someone edits the ticket a few seconds before you add the label, your label approves that edit. Read the ticket when you mark it.
+- Pushboat does not remove Markdown link definitions, and GitHub does not show them. If you do not know the author, look at the raw text of the ticket.
+- A person with write access can open a pull request from a branch called `pushboat/` and the number of a ticket. Pushboat then takes that ticket, even if nobody marked it as ready.
 
-**Pushboat's own tickets.** When an investigation decides that something outside a ticket must be fixed first, when you split a ticket, or when lining up work is on, Pushboat files new tickets and marks them ready itself. A model wrote their text from the evidence it was given.
+**In Linear.** A ticket starts only if an active member moved it to the ready state. Guests, automations and integrations cannot start one. Read each ticket when you move it, because Pushboat does not check who wrote it. If someone edits the ticket after the move, Pushboat does not notice.
+
+**Tickets that Pushboat writes.** Pushboat can also create tickets and mark them as ready itself. It does this in three cases: when an investigation finds a different problem to correct first, when you split a ticket, and when you let it line up new work. A model writes these tickets from the tickets, comments and logs that it gets.
 
 ## What always waits for you
 
-- **A change to what GitHub runs.** Anything under `.github/workflows` or `.github/actions` is not pushed until you say yes, in every setting.
-- **Every merge**, unless you changed the setting.
-- **A merge that touches a protected file**, unless you chose "Merge by itself". On a public repository it always asks, and "Merge by itself" is not offered.
-- **A ticket that code and one investigation could not settle.**
+- **A change to what GitHub runs.** Pushboat does not push a change to `.github/workflows` or `.github/actions` until you say yes. No setting turns this off.
+- **Every merge,** unless you change the setting.
+- **A merge that touches a protected file,** unless you chose "Merge by itself". For a public repository, Pushboat always asks.
+- **A ticket that is still stuck** after the usual fix and one investigation.
 
-What does not wait:
+Pushboat does these things without asking you:
 
-- Pushing a branch and opening a pull request. If GitHub runs checks on pull requests, they run code an agent wrote, with whatever secrets those workflows have.
-- Comments on a ticket under your name: an agent's report on a report ticket, and Pushboat's questions.
-- Closing a ticket whose writer found nothing to change.
+- It pushes a branch and opens a pull request. If GitHub runs checks on pull requests, those checks run code that an agent wrote, with the secrets that the workflow has.
+- It writes comments on a ticket in your name. These are its questions, its reports, and notes when it closes or splits a ticket.
+- It closes a ticket if the writer found nothing to change.
 
 ## Who can open the page
 
-The page's server listens on this Mac only, at `127.0.0.1`. It has no password.
+The page is only on this Mac, at `127.0.0.1`. If you turn on phone access, Tailscale also lets your other devices open it. The page has no password.
 
-- **Reading.** Any program in any account on the Mac can read it: ticket titles, questions, the repository's name, your settings and chat titles. No secret is in what it serves.
-- **Changing, from another website.** Refused. A change must carry a header only the page sets, come from the page's own address and be sent as JSON, and the server answers only to an address it knows. No answer opens to other sites.
-- **Changing, from an agent.** The server asks macOS which process sent each change and refuses one that an agent or a check started. That stops an agent that wanders onto the page. A program that hides where it came from gets through.
-- **Changing, from your phone.** Only through Tailscale, and only when Tailscale says the request is from the person who turned phone access on.
+- **Who can read it.** Every program in every account on this Mac can read the page. It shows the titles of your tickets and chats, the questions, the name of the repository and your settings. It does not show any secrets.
+- **Other websites cannot change anything.** Pushboat refuses a change that comes from another website. But a program in your own Mac account can copy the page's request, and Pushboat then accepts it.
+- **Pushboat refuses changes from agents.** It asks macOS which process sent each change, and it refuses a change from an agent or a check. A program that hides where it comes from can still get past this test.
+- **Your phone can make changes only through Tailscale.** Tailscale must say that the request comes from the person who turned on phone access.
 
-**With phone access on, one more door is open.** The page trusts a change that carries your Tailscale name and comes from a process your account cannot see. Tailscale's own service is one. A program in another account on the same Mac that sends that name itself is another. So is a program on the Mac that goes out through the Mac's own Tailscale address and comes back in. If other people have accounts on the Mac, leave phone access off.
+**Phone access adds one more risk.** If phone access is on, any program on this Mac can pretend to be you, and this includes an agent. To do this, the program goes out through the Mac's own Tailscale address and comes back in. A program in another Mac account can also send your Tailscale name itself. If this risk is too big for you, or if other people have accounts on your Mac, do not turn on phone access.
 
-The page cannot run a command you type, cannot change your project's rules and cannot set the token command.
+The page cannot run a command that you type. It also cannot change your project's rules or the token command.
 
-## What leaves your Mac, and to whom
+## What leaves your Mac
 
-| To | What |
+| Who gets it | What they get |
 | --- | --- |
-| GitHub | Reads of your tickets, pull requests and checks. Your code, pushed to `pushboat/` branches. Pull requests with the writer's report. Comments, labels and new tickets |
-| Linear, if you use it | Reads of the team's tickets. State changes, labels, comments and new tickets |
-| Anthropic, through Claude Code | Whatever an agent reads: the ticket, your rules, your code, what commands print. For an investigation: the ticket, trusted comments, the agent's last report and the end of its log. For lining up work: the titles and the first 1,500 characters of backlog tickets. For Ask Claude: counts only |
-| Tailscale, if phone access is on | The page's traffic between your own devices |
-| Anywhere an agent chooses | Agents have an open network connection |
-| The authors of Pushboat | Nothing. There is no account, no usage reporting and no update check |
+| GitHub | Requests for your tickets, pull requests and checks. Your code, in branches that start with `pushboat/`. Pull requests with the writer's report. Comments, labels and new tickets |
+| Linear, if you use it | Requests for the team's tickets. State changes, labels, comments and new tickets |
+| Anthropic, through Claude Code | Everything that an agent reads: the ticket, your rules, your code and the output of commands. For an investigation, it gets the ticket, the trusted comments, the agent's last report and the end of its log. To line up work, it gets the titles and the first 1,500 characters of your backlog tickets. For Ask Claude, it gets only the counts |
+| Tailscale, if phone access is on | The traffic of the page between your own devices |
+| Any address that an agent chooses | Agents can use the network without a limit |
+| The author of Pushboat | Nothing. Pushboat has no accounts, it does not report how you use it, and it does not look for updates |
 
-## What it does not protect against
+## What Pushboat does not protect you from
 
-- **An agent's open network connection.** An agent can send out whatever it can read.
-- **A guard that is not a wall.** See above.
-- **Faults in the tools it relies on.** Claude Code, git, GitHub's tool, GitHub itself, Tailscale, macOS and Python.
-- **A steered reviewer.** The reviewer is an agent too, and it reads the change it reviews.
-- **Your own check command and dependencies.** They run with the same reach as an agent.
-- **People with write access to the repository.** They are trusted to mark tickets ready and to comment.
-- **Secrets that are already in the repository.**
-- **Other accounts on the Mac**, once phone access is on.
+- **An agent that sends data out.** An agent can send everything that it can read.
+- **An agent that gets past the guard.** The guard stops accidents only.
+- **Problems in other tools.** These are Claude Code, git, `gh`, GitHub, Tailscale, macOS and Python.
+- **A reviewer that hostile text controls.** The reviewer is also an agent, and it reads the change that it reviews.
+- **Your own check command and packages.** They can reach the same things as an agent.
+- **People with write access to your repository.** Pushboat trusts them to mark tickets and to comment.
+- **Secrets that are already in your repository.**
+- **Agents and other accounts on your Mac** that pretend to be you, if phone access is on.
 
-## Reporting a problem in private
+## Report a security problem
 
-Nothing can be installed yet, so nothing is at risk yet, and a weakness you see in these pages can go into an open issue. A private address comes with the release. From then on a security problem does not belong in a public issue, where everyone can read it before it is fixed.
-
-Next: [Your data](your-data.md)
+Nobody can install Pushboat yet, so for now you can report a problem in a public issue. After the release, there will be a private address. Use it from that day, because everyone can read a public issue before the problem is corrected.

@@ -1,10 +1,10 @@
 # Commands
 
-There are seven. The page does everything else.
+Pushboat has seven commands. You need most of them only for setup or for problems, because you do the daily work on the page.
 
 ## pushboat setup
 
-Run it inside your project's folder. It notes that folder, installs and starts the background job if it is not running, and opens the setup page.
+Run this command in the folder of your project. It starts the background job if it does not run yet, and it opens the setup page.
 
 ```sh
 pushboat setup
@@ -16,7 +16,7 @@ Set up Pushboat at http://127.0.0.1:4870/#setup
 
 ## pushboat start
 
-Installs the background job again and starts it. Use it after `pushboat stop` and after an update. It refuses until setup was finished once.
+Use this command after `pushboat stop`, or after an update. It installs the background job again and starts it.
 
 ```sh
 pushboat start
@@ -26,27 +26,27 @@ pushboat start
 Pushboat is running: http://127.0.0.1:4870
 ```
 
-Before setup it prints `Run pushboat setup first.`
+If you did not finish setup yet, it prints `Run pushboat setup first.`
 
 ## pushboat stop
 
-Stops the program and keeps it from starting at the next login. Agents already working finish their step.
+This command stops Pushboat, and Pushboat does not start again at your next login. The agents finish the step that they are in.
 
 ```sh
 pushboat stop
 ```
 
-With `--now` it also stops every agent and check, after committing what each writer had done.
+To stop the agents and the checks too, add `--now`. Pushboat then commits the work of each writer, so you do not lose it.
 
 ```sh
 pushboat stop --now
 ```
 
-If a step is still being saved it prints `Pushboat is still finishing a step. Try again in a minute.`
+If you see `Pushboat is still finishing a step. Try again in a minute.`, Pushboat is saving something. Wait a minute and run the command again.
 
 ## pushboat status
 
-One look from Terminal. It exits with 0 when Pushboat runs and 1 when it does not.
+This command tells you what Pushboat is doing. Its exit code is 0 when Pushboat runs and 1 when it does not.
 
 ```sh
 pushboat status
@@ -59,11 +59,11 @@ Lanes: 2 of 2. Ready: 3. Waiting: 1. Parked: 0.
 http://127.0.0.1:4870
 ```
 
-The first line is the sentence at the top of Overview. Up to five open questions follow.
+The first line is the same sentence that you see at the top of Overview. Below the counts, you see up to five open questions.
 
 ## pushboat check
 
-Prints the checkup, one line for each rule that has something to say. It exits with 1 when a line says something is broken, so a script can use it.
+This command prints the checkup. Its exit code is 1 if a line says that something is broken, so you can use it in a script.
 
 ```sh
 pushboat check
@@ -77,13 +77,13 @@ Good:         Claude Code. Signed in.
 
 ## pushboat demo
 
-Serves the page on a made-up project, on this Mac only, from the first free port at or after 4871. It needs no setup and no account. Press Ctrl-C to close it.
+This command opens the page with a made-up project. You do not need an account or any setup. The demo uses port 4871, or the next port that is free. To close it, press Ctrl-C.
 
 ```sh
 pushboat demo
 ```
 
-With `--export` it writes the same demo as plain files and stops. Open `index.html` in that folder.
+To save the demo as files, add `--export` and the name of a folder. Then open `index.html` in that folder.
 
 ```sh
 pushboat demo --export ~/Desktop/pushboat-demo
@@ -91,7 +91,7 @@ pushboat demo --export ~/Desktop/pushboat-demo
 
 ## pushboat profile
 
-Reads Claude Code's logs on this Mac and prints where your tokens went. It writes nothing and needs no setup.
+This command reads Claude Code's logs on your Mac and shows you where your tokens went. It does not write any files, and it works without setup.
 
 ```sh
 pushboat profile
@@ -99,8 +99,8 @@ pushboat profile
 
 | Option | What it does |
 | --- | --- |
-| `--days N` | How far back to read. 14 at first, 1 at least |
-| `--json` | The numbers as JSON |
+| `--days N` | Sets how many days to read. The default is 14, and the minimum is 1 |
+| `--json` | Prints the numbers as JSON |
 
 ## The version
 
@@ -108,15 +108,13 @@ pushboat profile
 pushboat --version
 ```
 
-## Two names the program reads
+## Use different folders
 
-For people who run more than one copy, or test it. Set them before `pushboat setup` or `pushboat start`, and the background job keeps them.
+If you want to run a second copy of Pushboat, or test it, you can move its folders. Set these two variables before you run `pushboat setup` or `pushboat start`. The background job remembers them.
 
-| Name | What it moves | Default |
+| Variable | What it moves | Default |
 | --- | --- | --- |
 | `PUSHBOAT_HOME` | The settings folder | `~/Library/Application Support/Pushboat` |
 | `PUSHBOAT_LANES` | The lane folders | `~/pushboat-lanes` |
 
-Keep lane folders out of Desktop, Documents and Downloads. macOS can keep a background job out of those.
-
-Next: [How it works](how-it-works.md)
+Do not put the lane folders in Desktop, Documents or Downloads. macOS can block a background job from these folders.

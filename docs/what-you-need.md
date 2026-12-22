@@ -1,32 +1,32 @@
 # What you need first
 
-Everything required has a free option. Pushboat itself is free.
+Pushboat is free. Every service that it needs has a free option, except Claude.
 
-## The Mac
+## Your Mac
 
-| | What Pushboat asks |
+| | What Pushboat needs |
 | --- | --- |
-| macOS | Built and tested on one Mac so far, so the oldest version it runs on is not known |
-| Processor | An Apple chip. An Intel Mac has not been tried |
-| Memory | It suggests one lane for each 8 GB |
-| Disk | New tickets are refused below 15 GB free. It suggests one lane for each 10 GB free |
-| Staying on | Agents work only while the Mac is awake. A sleeping Mac pauses them |
+| macOS | We do not know the oldest version that works, because Pushboat was built and tested on one Mac |
+| Processor | An Apple chip. Nobody has tried Pushboat on an Intel Mac |
+| Memory | Pushboat suggests one lane for each 8 GB |
+| Disk | Pushboat suggests one lane for each 10 GB of free space. It does not start new tickets if less than 15 GB is free |
+| Power | The Mac must be awake. The agents pause when it sleeps |
 
-The number of lanes this Mac "is enough for" is a rule of thumb from those figures and from the cores: at most 2 lanes for every 5 cores. It is not measured on your project. A new install starts with 2 lanes, and you can set 1 to 8.
+A lane is a full copy of your project, together with everything that your project builds. If your builds are large, each lane needs that much disk space.
 
-Each lane is a full copy of your project plus whatever it builds. A project with large build output needs that much disk for every lane.
+Setup suggests how many lanes your Mac can run. It uses the figures in this table, and it also allows at most 2 lanes for every 5 processor cores. This is only an estimate, because Pushboat does not measure your project. A new install starts with 2 lanes. You can choose any number from 1 to 8.
 
 ## The tools
 
-| Tool | Why | Cost |
+| Tool | Why you need it | Cost |
 | --- | --- | --- |
-| Homebrew | Installs Pushboat | Free |
-| Python 3.11 or later | Pushboat is written in it and uses nothing beyond its standard library. | Free |
-| git | Every lane is a clone | Free |
-| GitHub's command-line tool, `gh` | Pushboat reads GitHub, labels tickets and comments through it, signed in as you | Free |
-| Claude Code | The agent | Needs a Claude plan that includes Claude Code, or an API key that Claude Code is signed in with |
+| Homebrew | It installs Pushboat | Free |
+| Python 3.11 or later | Pushboat is written in Python. It does not need any other Python packages | Free |
+| git | Each lane is a git clone | Free |
+| GitHub's command-line tool, `gh` | Pushboat uses it to read GitHub, label tickets and write comments. It uses your own sign-in | Free |
+| Claude Code | It is the agent that writes the code | You need a Claude plan that includes Claude Code, or an API key |
 
-Check each one:
+Use these three commands to check that the tools are ready:
 
 ```sh
 git --version
@@ -36,35 +36,33 @@ git --version
 gh auth status
 ```
 
-It should say you are logged in to github.com.
-
 ```sh
 claude --version
 ```
 
+The second command must say that you are logged in to github.com.
+
 ## The accounts
 
-| Account | Free option | What a paid plan adds |
+| Account | Free option | What a paid plan gives you |
 | --- | --- | --- |
-| GitHub, with a repository you can administer | A free account, public or private repository | Nothing Pushboat depends on |
-| Claude | Any plan that includes Claude Code | A larger allowance, so more lanes for more hours |
-| A place for tickets | GitHub Issues | Linear, if your tickets are there already |
+| GitHub, with a repository that you can administer | A free account, with a public or a private repository | Nothing that Pushboat needs |
+| Claude | None. You need a plan that includes Claude Code, or an API key | A bigger plan lets you run more lanes for more hours |
+| A place for your tickets | GitHub Issues | Linear, if your tickets are already there |
 
-You need to be able to create a GitHub App on the repository's account, and to install it on that one repository. Setup does this with you.
+During setup, you create a GitHub App and install it on your repository. The setup page helps you with this step, but your GitHub account must have permission to do it.
 
 ## Optional
 
-| Thing | What it is for |
+| Tool | Why you may want it |
 | --- | --- |
-| Checks on GitHub (GitHub Actions) | Pushboat waits for them when the project has them. Without them it runs your check command on the Mac |
-| Linear | Tickets from Linear instead of GitHub Issues. Needs one key |
-| Tailscale | The same page on your phone. Not needed otherwise |
-| A separate Mac account | Keeps agents away from your personal files. See [Set it up](setup.md) and [Security](security.md) |
+| Checks on GitHub (GitHub Actions) | If your project has them, Pushboat waits for them. If not, it runs your check command on the Mac |
+| Linear | Pushboat can take its tickets from Linear instead of GitHub Issues. You give it one Linear key |
+| Tailscale | You can open the page on your phone |
+| A separate Mac account | The agents cannot reach your personal files. See [Set it up](setup.md) and [Security](security.md) |
 
 ## What your project needs
 
-- A main branch on GitHub.
-- A command that checks a change and exits with 0 when it passes, or checks that GitHub runs on pull requests. Setup looks for one and offers what it finds.
-- Tickets that say what should be true when they are done.
-
-Next: [Set it up](setup.md)
+- The project needs a main branch on GitHub.
+- It needs a way to check a change. This can be a command that exits with 0 when the change is good, or checks that GitHub runs on pull requests. Setup looks for a command and shows you what it finds.
+- It needs tickets that say what must be true when the work is done.

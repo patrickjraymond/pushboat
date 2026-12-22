@@ -1,57 +1,59 @@
 # Your data
 
-Everything Pushboat writes stays on your Mac, in three places. Nothing is deleted by itself except where the table says so.
+Pushboat keeps its files on your Mac, in two folders and a few other places. This page lists all of them. It also tells you how to update, move, stop and remove Pushboat.
 
 ## The settings folder
 
-`~/Library/Application Support/Pushboat/`, readable by your Mac account only.
+The folder is `~/Library/Application Support/Pushboat/`. Only your Mac account can read it.
 
-| File or folder | What it holds | Kept |
+| File or folder | What is in it | How long it stays |
 | --- | --- | --- |
-| `settings.json` | Every setting. No secret | Until you remove it |
+| `settings.json` | All settings. It contains no secrets | Until you remove it |
 | `app.pem` | The private key of the agents' GitHub App | Until you remove it |
 | `repo.git/` | Pushboat's own copy of your repository, with every `pushboat/` branch | Until you remove it |
-| `lanes.json`, `held.json` | One record for each ticket in work: its step, its lane, the writer's last report, the reason a change was sent back | While the ticket is open |
-| `belt.json` | What the belt knows about each open ticket, with the questions it asked | While the ticket is open |
-| `answers/` | An answer you pressed, until it is acted on | About 20 seconds |
-| `record.tsv` | One line for every step: time, who, ticket, what | For ever. It only grows |
-| `history.db` | Finished tickets with their titles, every run with its tokens and model, token counts for every 5 minutes, your chats' titles and sizes, the ids of chat messages already counted, a reading of this Mac for every 5 minutes, Claude's limit readings | For ever. It only grows |
-| `runs/` | For every agent run and every check: the brief it was given, its whole output stream, its error output and its exit code | For ever. Nothing deletes them |
-| `asks/` | The same for each Ask Claude | For ever |
-| `job.log` | The program's own log | The newer half is kept once it passes 5 MB |
-| `prompts/` | Your own versions of Pushboat's words, if you made any | Until you remove it |
-| `filed.json`, `linear-writes.json`, `linear-marks.json`, `slept.json` | Which tickets Pushboat filed, what it wrote to Linear in the last hour, who marked the Linear tickets in work ready, when the Mac slept during a run | Small, overwritten |
-| `HOLD`, `beat`, `told`, `stopped`, `folder`, `manifest-state`, `program.lock`, `lanes.lock`, `sign-in/` | Markers: paused, the last sweep, where setup was started, the one-time code for creating the App | Small, overwritten |
+| `lanes.json`, `held.json` | One entry for each ticket in work: its step, its lane, the writer's last report, and the reason if the change was sent back | While the ticket is open |
+| `belt.json` | What Pushboat knows about each open ticket, and the questions that it asked | While the ticket is open |
+| `answers/` | An answer that you gave, before Pushboat acts on it | About 20 seconds |
+| `record.tsv` | One line for each step: the time, who did it, the ticket and the action | Always. The file only grows |
+| `history.db` | The finished tickets with their titles. Every run, with its tokens and model. The token counts and one reading of this Mac for every 5 minutes. The titles and sizes of your chats, and the ids of the chat messages that Pushboat already counted. Claude's limits | Always. The file only grows |
+| `runs/` | For each agent run and each check: the instructions, the full output, the errors and the exit code | Always. Pushboat does not delete these files |
+| `asks/` | The same information for each Ask Claude | Always |
+| `job.log` | Pushboat's own log | When the log is larger than 5 MB, Pushboat keeps the newer half |
+| `prompts/` | Your own versions of Pushboat's texts, if you made any | Until you remove it |
+| `filed.json`, `linear-writes.json`, `linear-marks.json`, `slept.json` | The tickets that Pushboat created, what it wrote to Linear in the last hour, who marked the Linear tickets as ready, and when the Mac slept during a run | These files are small, and Pushboat replaces them |
+| `HOLD`, `beat`, `told`, `stopped`, `folder`, `manifest-state`, `program.lock`, `lanes.lock`, `sign-in/` | Small markers. For example, they show that Pushboat is paused, when it last looked at your tickets, or where you started setup. One is the one-time code that creates the App | These files are small, and Pushboat replaces them |
 
-**What the transcripts hold.** A run's stream is everything the agent read and wrote: the ticket, the files it opened, what its commands printed. If your code or a command's output holds something private, it is in `runs/` in plain text. Pushboat never deletes these files. Delete old ones yourself when no ticket is in work:
+**Your code can be in the saved runs.** The `runs/` folder contains everything that an agent read and wrote: the ticket, the files that it opened, and the output of its commands. If your code or the output contains private information, that information is in `runs/` as plain text. Pushboat does not delete these files, so you must do it.
+
+This command deletes the files that are older than 30 days. Before you run it, make sure that no ticket is in work.
 
 ```sh
 find ~/Library/Application\ Support/Pushboat/runs -type f -mtime +30 -delete
 ```
 
-**What is kept of your own chats.** Sizes, times, models and each chat's title. Never a message.
+**Your own chats.** For each chat, Pushboat saves the title, the models, the size of each step, and the number of tokens for every 5 minutes. It does not save the text of any message.
 
 ## The lane folders
 
-`~/pushboat-lanes/`, one folder for each lane: `lane-1`, `lane-2` and so on. Each is a full clone of your project with whatever it built. A hidden folder beside them, `.env`, holds an empty settings folder and a small git settings file for each lane.
+The lanes are in `~/pushboat-lanes/`, in folders called `lane-1`, `lane-2` and so on. Each one is a full clone of your project, with everything that the project built. There is also a hidden folder called `.env`. It contains an empty settings folder and a small git settings file for each lane.
 
-A lane that no ticket holds keeps its files until the next ticket cleans it. **This Mac**, **Clean up** removes every lane folder nobody holds, build output and all. A writer's work is committed into `repo.git` before its lane is freed, so cleaning loses none of it. What a reviewer left in a lane is dropped on purpose.
+After a ticket is done, its files stay in the lane until the next ticket starts there. To delete the folders of all free lanes, open **This Mac** and press **Clean up**. You see this button only if these folders contain more than 5 GB, or if your disk is nearly full. You do not lose any work of a writer, because Pushboat commits it to `repo.git` before it frees the lane. Pushboat does not save the files that a reviewer leaves in a lane.
 
-## Outside those two
+## Other places
 
 | What | Where |
 | --- | --- |
 | The background job | `~/Library/LaunchAgents/io.github.patrickjraymond.pushboat.plist` |
-| The Linear key | The Keychain, service `pushboat`, account `linear-key` |
-| On GitHub | The App, seven labels, `.github/ISSUE_TEMPLATE/ticket.yml`, `.pushboat/check.md` if setup wrote it, `pushboat/` branches, pull requests, comments |
-| On Linear | The `needs-you` label, comments, state changes |
-| In Tailscale | One share of port 443, if phone access is on |
+| The Linear key | In the Keychain, with the service `pushboat` and the account `linear-key` |
+| On GitHub | The App, the seven labels, `.github/ISSUE_TEMPLATE/ticket.yml`, the `pushboat/` branches, the pull requests and the comments. Also `.pushboat/check.md`, if setup wrote it |
+| In Linear | The `needs-you` label, the comments and the state changes |
+| In Tailscale | One share on port 443, if phone access is on |
 
-## Back up or move to another Mac
+## Move to another Mac
 
-The simplest move is a fresh setup on the new Mac. To keep your history, copy `history.db` and `record.tsv` into the new settings folder before the first start. To keep the same GitHub App, copy `app.pem` and the `app` entry of `settings.json` too.
+The simplest way is to do a new setup on the new Mac. If you want to keep your history, copy `history.db` and `record.tsv` into the new settings folder before you start Pushboat there. If you want to keep the same GitHub App, also copy `app.pem` and the `app` entry of `settings.json`.
 
-## Update
+## Update Pushboat
 
 ```sh
 brew upgrade pushboat
@@ -61,9 +63,9 @@ brew upgrade pushboat
 pushboat start
 ```
 
- `pushboat start` replaces the background job with the new version. Agents and checks that are running carry on through it, and the new program picks them up from its records.
+ The second command starts the new version. It does not interrupt the agents and checks that are running, and the new version continues with them.
 
-## Stop
+## Stop Pushboat
 
 ```sh
 pushboat stop
@@ -73,7 +75,9 @@ pushboat stop
 Pushboat is stopped. Agents already working finish their step. To stop them too: pushboat stop --now
 ```
 
-It also keeps Pushboat from starting at the next login. The job's file stays where it is, switched off.
+After this command, Pushboat also does not start at your next login. The file of the background job stays on your Mac, but it is off.
+
+If you also want to stop the agents, use this command:
 
 ```sh
 pushboat stop --now
@@ -83,18 +87,18 @@ pushboat stop --now
 Pushboat is stopped. Its agents are stopped and their work is saved.
 ```
 
-## Remove it completely
+## Remove Pushboat
 
-Homebrew's uninstall removes the program and nothing else. Do these by hand.
+Homebrew removes only the program. To remove everything, do these steps in order.
 
-1. Turn off phone access in setup, if it is on.
-2. Stop it and its agents:
+1. If phone access is on, turn it off in setup.
+2. Stop Pushboat and its agents:
 
 ```sh
 pushboat stop --now
 ```
 
-3. Remove the background job's file:
+3. Remove the file of the background job:
 
 ```sh
 rm ~/Library/LaunchAgents/io.github.patrickjraymond.pushboat.plist
@@ -106,13 +110,13 @@ rm ~/Library/LaunchAgents/io.github.patrickjraymond.pushboat.plist
 rm -rf ~/pushboat-lanes
 ```
 
-5. Remove the settings folder. This deletes the agents' key, the history and every transcript:
+5. Remove the settings folder. This deletes the agents' key, your history and all saved runs.
 
 ```sh
 rm -rf ~/Library/Application\ Support/Pushboat
 ```
 
-6. Remove the Linear key from the Keychain, if you used Linear, and delete the key on Linear's key page:
+6. If you used Linear, remove the key from the Keychain. Then delete the key on Linear's key page.
 
 ```sh
 security delete-generic-password -s pushboat -a linear-key
@@ -124,8 +128,7 @@ security delete-generic-password -s pushboat -a linear-key
 brew uninstall pushboat
 ```
 
-8. On GitHub: delete the App under your account's developer settings. Delete the labels you no longer want. Delete `.github/ISSUE_TEMPLATE/ticket.yml` and the `.pushboat` folder from the repository if you do not want them. Delete any `pushboat/` branch that is left.
+8. On GitHub, delete the App in the developer settings of your account.
+9. In your repository, delete the labels that you no longer want and the `pushboat/` branches. If you do not want to keep them, also delete `.github/ISSUE_TEMPLATE/ticket.yml` and the `.pushboat` folder.
 
-Your `gh` and Claude Code sign-ins are your own and are not touched.
-
-Next: [When something is stuck](when-stuck.md)
+Your sign-ins to `gh` and Claude Code stay as they are, because they belong to you.

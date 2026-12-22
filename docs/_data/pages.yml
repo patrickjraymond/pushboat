@@ -1,0 +1,22 @@
+# The pages in reading order. The list at the left and the Previous and Next buttons both come from here.
+- title: First steps
+  pages:
+    - { file: start, title: Start here }
+    - { file: what-you-need, title: What you need first }
+    - { file: setup, title: Set it up }
+    - { file: first-ticket, title: Your first ticket }
+- title: Daily use
+  pages:
+    - { file: using-the-page, title: Using the page }
+    - { file: project-rules, title: "Your project's rules" }
+    - { file: integrations, title: Integrations }
+    - { file: limits-and-tokens, title: Limits and tokens }
+    - { file: when-stuck, title: When something is stuck }
+- title: Safety
+  pages:
+    - { file: security, title: Security }
+    - { file: your-data, title: Your data }
+- title: Reference
+  pages:
+    - { file: commands, title: Commands }
+    - { file: how-it-works, title: How it works }

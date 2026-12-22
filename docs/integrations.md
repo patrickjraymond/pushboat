@@ -1,34 +1,32 @@
 # Integrations
 
-Pushboat signs in to nothing by itself. You sign in to each service once, with that service's own tool.
+Pushboat works with GitHub, Claude Code, Linear and Tailscale. You sign in to each one yourself, with its own tool.
 
-| Service | Needed | Secret kept in |
+| Service | Do you need it? | Where the secret is |
 | --- | --- | --- |
-| GitHub, as you | Yes | GitHub's own tool, `gh` |
-| GitHub, as the agents | Yes | A key file in Pushboat's settings folder |
-| Claude Code | Yes | Claude Code |
-| Linear | Only for Linear tickets | The Mac's Keychain |
-| Tailscale | Only for your phone | Tailscale |
+| GitHub, as you | Yes | In GitHub's own tool, `gh` |
+| GitHub, as the agents | Yes | In a key file in Pushboat's settings folder |
+| Claude Code | Yes | In Claude Code |
+| Linear | Only if your tickets are in Linear | In the Mac's Keychain |
+| Tailscale | Only if you want the page on your phone | In Tailscale |
 
-None of this has been run against the real services yet.
+We tested all of this with stand-ins and not with the real services, so the connection steps can still change.
 
 ## GitHub, as you
 
-**What it is for.** Reading tickets, pull requests, checks and who has write access. Labeling, commenting on and closing tickets. Filing the tickets Pushboat writes itself. Running a failed release job again when you press that button. The one push of a change to what GitHub runs, after your yes.
+Pushboat uses your own GitHub sign-in for the work around a ticket. It reads tickets, pull requests and checks, and it finds out who has write access. It adds labels, writes comments, closes tickets, and creates the tickets that it writes itself. If you press the button for a failed release job, it also runs that job again. During setup, it also adds the labels and commits up to two files to your main branch. After setup, it pushes code with your sign-in in one case only: when you approve a change to a GitHub workflow.
 
-**How you connect it.**
+**To connect it,** sign in with GitHub's tool. Pushboat uses `gh`, but it does not see your sign-in.
 
 ```sh
 gh auth login
 ```
 
-Pushboat calls `gh` and never sees the sign-in.
+**What it can reach.** Pushboat does only the things in this list, and only in your repository. But the sign-in itself can do more. A normal sign-in reaches every repository that you can reach. If yours does, setup and the checkup warn you.
 
-**What Pushboat can do there.** Whatever that sign-in can do. Pushboat itself only calls the things listed above, on the one repository. The sign-in is not limited to them. A sign-in made the usual way reaches every repository you can reach.
+You cannot use a token that is limited to one repository yet. GitHub does not let such a token read checks, and Pushboat reads the checks as you. With that token, Pushboat would stop each time it tried.
 
-A token limited to the one repository does not work here yet. GitHub does not let such a token read checks, and Pushboat reads checks as you, so it would stop with every reading. Setup and the checkup warn you when the sign-in reaches everything.
-
-**How you disconnect it.**
+**To disconnect it,** sign out:
 
 ```sh
 gh auth logout
@@ -36,41 +34,43 @@ gh auth logout
 
 ## GitHub, as the agents
 
-**What it is for.** Pull requests opened by agents carry this identity instead of your name. Pushboat uses it to fetch your repository, push `pushboat/` branches, open and update pull requests, merge them and delete merged branches.
+The agents have their own GitHub identity, so you can see which pull requests come from them. Pushboat uses this identity to fetch your repository and to push branches that start with `pushboat/`. It also uses it to open, update and merge pull requests, and to delete branches after a merge.
 
-**How you connect it.** **Create it** and **Install it** in setup. Pushboat sends GitHub a description of a private App named after your repository and ending in `-builder`. You confirm on GitHub. Install it on the one repository only.
+**To connect it,** press **Create it** and then **Install it** in setup. Pushboat sends GitHub the details of a private App. The name of the App is the name of your repository with `-builder` at the end. You confirm it on GitHub, and then you install it on your repository only.
 
-**What it can do there.** The App is created with these permissions: Contents write, Pull requests write, Checks read, Commit statuses read, Actions read, Metadata read. It subscribes to no events and has no web address that GitHub calls. For each job Pushboat asks GitHub for a token that lasts an hour, is limited to the one repository, and carries only Contents write, Pull requests write and Checks read. It never carries the Workflows permission, so it cannot change what GitHub runs.
+**What it can reach.** The App has these permissions: Contents write, Pull requests write, Checks read, Commit statuses read, Actions read and Metadata read. It does not listen to any GitHub events, and it has no web address that GitHub can call.
 
-On GitHub an identity that can push to a repository can also merge there. That is why no agent is handed this one.
+Pushboat asks GitHub for a token when it needs one. The token works for one hour and for one repository. It has only three permissions: Contents write, Pull requests write and Checks read. It does not have the Workflows permission, so it cannot change what GitHub runs.
 
-**Where the secret is.** The App's private key is the file `app.pem` in the settings folder, readable by your Mac account only. Tokens are held in memory and handed to git through its environment for one command.
+On GitHub, an identity that can push to a repository can also merge there. For this reason, Pushboat does not give this identity to any agent.
 
-**How you disconnect it.** On GitHub, open **Settings**, **Developer settings**, **GitHub Apps**, pick the App and delete it. Then delete `app.pem`.
+**Where the key is.** The private key of the App is in the file `app.pem` in the settings folder. Only your Mac account can read it. Pushboat keeps the tokens in memory, and it gives a token to git for one command at a time.
 
-**Instead of an App.** The setting `token_command` in `settings.json` names a program that prints a GitHub token. Pushboat then uses that token and no App. The page cannot change this setting, because it is a command the program runs.
+**To disconnect it,** open **Settings** on GitHub, then **Developer settings**, then **GitHub Apps**. Choose the App and delete it. Then delete `app.pem`.
+
+**If you do not want an App,** you can use your own program that prints a GitHub token. Put its name in the setting `token_command` in `settings.json`. You cannot change this setting on the page, because Pushboat runs the command that it contains.
 
 ## GitHub checks and release workflows
 
-If a workflow on your main branch runs on pull requests, or the main branch has a rule that requires status checks, Pushboat waits for GitHub's checks and reads the end of a failed job's log for the next writer. It starts no workflow itself.
+Pushboat waits for GitHub's checks in two cases. The first is a workflow on your main branch that runs on pull requests. The second is a main branch that has a rule for required checks. If a job fails, Pushboat reads the end of its log and gives it to the next writer. Pushboat does not start workflows itself.
 
-Checks on GitHub run the changed code with whatever secrets those workflows are given. Pushboat cannot see into that. A workflow that runs on pull requests should hold no secret worth taking.
+Be careful with secrets here. GitHub's checks run code that an agent wrote, and that code can use every secret that the workflow has. Pushboat cannot control this. Do not give important secrets to a workflow that runs on pull requests.
 
 ## Linear
 
-**What it is for.** Tickets from one Linear team instead of GitHub Issues. Pull requests, checks and merges stay on GitHub.
+You can use the tickets of one Linear team instead of GitHub Issues. The pull requests, the checks and the merges are still on GitHub.
 
-**How you connect it.** In setup choose Linear, press **Open Linear's key page**, create a personal API key, paste it and press **Save**. Then pick the team and press **Prepare it**.
+**To connect it,** choose Linear in setup and press **Open Linear's key page**. Create a personal API key, paste it and press **Save**. Then choose the team and press **Prepare it**.
 
-**What Pushboat can do there.** The key can do whatever you can do in Linear. Pushboat's own code sends only five kinds of change: update an issue (its state and labels), create a comment, create an issue, link two issues as blocking, and create a label. Anything else is refused before it is sent.
+If your team has no state called Ready, setup suggests a different state. It tells you how many tickets are in that state, and it asks you before it uses it. If you add a state called Ready later, setup offers to change to it.
 
-**What Linear tickets do not get.** With GitHub Issues, Pushboat checks that the ready mark came from a person with write access and that nobody else edited the ticket since. With Linear the last move to the ready state has to come from an active member who is not a guest. A guest, an automation or an integration cannot start a ticket. What Linear tickets do not get is the second half: Pushboat does not notice who wrote the text, or an edit made after the move. Comments reach an agent only from active members who are not guests.
+**What it can reach.** The key can do everything that you can do in Linear. Pushboat uses it for five kinds of change only. It changes the state and the labels of an issue, and it creates issues, comments and labels. It also marks one issue as blocked by another. Pushboat refuses all other changes before it sends them.
 
-If your team has no state called Ready, setup names the one it would use, says how many tickets are in it now, and asks. If you add a state called Ready later, setup offers to switch to it.
+**Linear tickets get fewer safety checks.** In GitHub Issues, Pushboat checks who marked the ticket as ready, and it notices if a person without write access edits the ticket later. In Linear, Pushboat makes sure that an active member moved the ticket to the ready state. A guest, an automation or an integration cannot start a ticket. But Pushboat does not check who wrote the text, and it does not notice an edit after the move. Agents see only the comments from active members who are not guests.
 
-**Where the secret is.** The Keychain of the Mac account Pushboat runs in, service `pushboat`, account `linear-key`.
+**Where the key is.** The key is in the Keychain of the Mac account that runs Pushboat. The service is `pushboat` and the account is `linear-key`.
 
-**How you disconnect it.** Delete the key on Linear's key page. Then remove it from the Keychain:
+**To disconnect it,** delete the key on Linear's key page. Then remove it from the Keychain:
 
 ```sh
 security delete-generic-password -s pushboat -a linear-key
@@ -78,46 +78,44 @@ security delete-generic-password -s pushboat -a linear-key
 
 ## Claude Code
 
-**What it is for.** Every agent is one run of Claude Code in a lane. Three smaller calls use it with no tools: the investigation of a stuck ticket, lining up work when that is on, and Ask Claude on the Usage view when you click it.
+Each agent is one run of Claude Code in a lane. Pushboat also uses Claude Code for three smaller jobs, and it gives them no tools. These jobs are the investigation of a stopped ticket, the lining up of work, and Ask Claude in the Usage view.
 
-**How you connect it.** Install Claude Code and sign in once:
+**To connect it,** install Claude Code and sign in once. Pushboat starts Claude Code, but it does not see your sign-in and it does not keep an AI key.
 
 ```sh
 claude
 ```
 
-Pushboat starts Claude Code and never sees the sign-in. It keeps no AI key.
+**What an agent gets.** Pushboat starts Claude Code in print mode, with the model that you chose. The agent has six tools: Read, Edit, Write, Glob, Grep and Bash. It has no MCP servers, no slash commands and no skills.
 
-**What an agent is started with.** Print mode, a named model, six tools (Read, Edit, Write, Glob, Grep, Bash), no MCP servers, slash commands and skills off, none of your own Claude Code settings, no saved session, and two hooks: the folder guard and the handoff. It does not load your notes files or memory.
+The agent does not use your own Claude Code settings, and it does not save the session. It also does not load your notes files or your memory. Pushboat adds a hook that guards the agent's folder. A writer also gets a second hook, which tells it to hand over its work when the conversation gets too long.
 
-**How you disconnect it.** Stop Pushboat. Your Claude Code sign-in is yours and stays.
+**To disconnect it,** stop Pushboat. Your Claude Code sign-in stays, because it belongs to you.
 
 ## Other agents
 
-Only Claude Code works in this version. The Agents tab lists what is found on the Mac, and today that list has one entry.
+This version works only with Claude Code. The Agents tab lists the agents that Pushboat finds on your Mac, so today you see one name there.
 
 ## Tailscale
 
-**What it is for.** The same page on your phone or another of your own devices.
+Tailscale lets you open the page on your phone or on another device that you own.
 
-**How you connect it.** Install Tailscale on the Mac and the phone and sign in to both as yourself. In setup press **Turn on** beside Phone access. Pushboat runs:
+**To connect it,** install Tailscale on the Mac and on the phone, and sign in to both with the same account. Then press **Turn on** next to Phone access in setup. Pushboat runs this command for you:
 
 ```sh
 tailscale serve --bg --https=443 http://127.0.0.1:4870
 ```
 
-If Tailscale already shares something else from the Mac on that port, Pushboat leaves it alone and says so. Open the page on the phone at `https://` and your Mac's Tailscale name.
+If Tailscale already uses that port for something else, Pushboat does not change it and tells you. On the phone, open `https://` and the Tailscale name of your Mac.
 
-**What it lets in.** Tailscale adds the signed-in person's name to each request. The page answers only when that name is the one that was signed in on the Mac when you pressed Turn on. Everyone else on your Tailscale network gets "This page opens only for its owner." A device with no person behind it is refused too. Do not use Tailscale Funnel for this: a request from the open internet carries no name, so the page would refuse it anyway.
+**Who can open it.** Tailscale adds the name of the signed-in person to each request. The page answers only the person who was signed in on the Mac when you pressed **Turn on**. Other people on your Tailscale network see "This page opens only for its owner." Pushboat also refuses a device that has no person signed in. Do not use Tailscale Funnel, because requests from the open internet have no name and the page refuses them.
 
-From the phone you can do everything the page does except setup. That includes approving a merge and changing how merges are approved. A phone that is unlocked in someone else's hand can do the same.
+From your phone, you can do everything except setup. You can approve a merge, and you can change when Pushboat asks you. Keep your phone locked, because a person who holds your unlocked phone can do the same things.
 
-[Security](security.md) has one more limit that phone access brings.
+Phone access also adds one more risk, and [Security](security.md) explains it.
 
-**How you disconnect it.** Press **Turn off** in setup. That runs:
+**To disconnect it,** press **Turn off** in setup. Pushboat then runs this command:
 
 ```sh
 tailscale serve --https=443 off
 ```
-
-Next: [Limits and tokens](limits-and-tokens.md)

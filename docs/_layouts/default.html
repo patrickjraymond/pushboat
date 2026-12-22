@@ -1,85 +1,14 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Pushboat runs coding agents on your Mac and takes tickets from Ready to merged.">
-<title>{% if page.name == "index.md" %}Pushboat{% else %}{{ page.title }} · Pushboat{% endif %}</title>
-<link rel="icon" href="demo/icon.svg" type="image/svg+xml">
-<style>
-/* The app's own colors, type and corners (pushboat/page/static/style.css). Fonts are the demo's files. Nothing comes from another site. */
-@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(demo/font/Inter.woff2) format("woff2"); }
-@font-face { font-family: "Geist"; font-weight: 100 900; font-display: swap; src: url(demo/font/Geist.woff2) format("woff2"); }
-:root { color-scheme: light dark; --page: light-dark(oklch(99.2% 0 0), oklch(16.5% .002 286)); --bg: light-dark(#fff, oklch(19.5% .002 286)); --hv: light-dark(oklch(97.2% 0 0), oklch(23.5% .002 286)); --ink: light-dark(oklch(20.5% 0 0), oklch(94% 0 0)); --tx: light-dark(oklch(40% 0 0), oklch(80% 0 0)); --mu: light-dark(oklch(52% 0 0), oklch(67% 0 0)); --ln: light-dark(oklch(94.4% 0 0), oklch(26.5% .002 286)); --ln2: light-dark(oklch(88.5% 0 0), oklch(33% .002 286)); --link: light-dark(#14594C, #8ED2C0); --sel: light-dark(#14594C, #1D6B5A); --soft: light-dark(color-mix(in oklab, var(--link) 8%, var(--bg)), color-mix(in oklab, var(--link) 14%, var(--bg))); }
-*, ::before, ::after { box-sizing: border-box; }
-html { scroll-padding-top: 1.5rem; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--page); color: var(--tx); font: 400 .9375rem/1.65 "Inter", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-.lay { display: grid; min-height: 100vh; grid-template-columns: 16.5rem minmax(0, 1fr); }
-aside { border-right: 1px solid var(--ln); background: var(--bg); }
-.rail { position: sticky; top: 0; display: flex; max-height: 100vh; flex-direction: column; gap: 1rem; padding: 1.25rem .75rem; overflow-y: auto; }
-.brand { display: flex; align-items: center; gap: .75rem; padding: 0 .625rem; color: var(--ink); font-size: 1rem; font-weight: 500; text-decoration: none; }
-.brand svg { width: 1.875rem; height: 1.3125rem; flex: none; }
-.brand span { padding: .0625rem .5rem; border-radius: 99rem; background: var(--soft); color: var(--link); font-size: .75rem; }
-.go { display: flex; min-height: 2.5rem; align-items: center; justify-content: center; margin: 0 .25rem; border-radius: .875rem; background: var(--sel); color: #fff; font-size: .875rem; font-weight: 500; text-decoration: none; }
-nav { display: grid; gap: 2px; }
-nav a { display: flex; min-height: 2.25rem; align-items: center; padding: .25rem .625rem; border-radius: .625rem; color: var(--tx); font-size: .875rem; font-weight: 500; text-decoration: none; }
-nav a[aria-current] { background: var(--soft); color: var(--link); }
-main { width: 100%; max-width: 54rem; padding: 2rem clamp(1rem, 4vw, 3rem) 5rem; margin: 0 auto; overflow-wrap: anywhere; }
-.note { margin: 0 0 2rem; padding: .875rem 1.125rem; border: 1px solid var(--ln2); border-radius: 1.25rem; background: var(--bg); font-size: .875rem; }
-h1 { margin: 0 0 1rem; color: var(--ink); font: 500 2rem/1.2 "Geist", -apple-system, sans-serif; letter-spacing: -.03em; }
-h2 { margin: 2.5rem 0 .5rem; color: var(--ink); font: 500 1.375rem/1.3 "Geist", -apple-system, sans-serif; letter-spacing: -.02em; }
-h3 { margin: 1.75rem 0 .5rem; color: var(--ink); font-size: 1rem; font-weight: 500; }
-a { color: var(--link); text-underline-offset: 3px; }
-strong { color: var(--ink); font-weight: 500; }
-li { margin: .25rem 0; }
-code { padding: .125rem .375rem; border-radius: .375rem; background: var(--hv); font: .8125rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
-pre { padding: .875rem 1.125rem; overflow-x: auto; border: 1px solid var(--ln); border-radius: .875rem; background: var(--bg); overflow-wrap: normal; }
-pre code { padding: 0; background: none; }
-.tw { margin: 1rem 0; overflow-x: auto; border: 1px solid var(--ln); border-radius: 1.25rem; background: var(--bg); }
-table { width: 100%; border-collapse: collapse; font-size: .875rem; overflow-wrap: normal; }
-th, td { padding: .625rem 1rem; text-align: left; vertical-align: top; }
-th { color: var(--mu); font-size: .75rem; font-weight: 400; }
-td { border-top: 1px solid var(--ln); }
-img { display: block; width: 100%; padding: 1rem; border: 1px solid var(--ln); border-radius: 1.25rem; background: var(--bg); }
-:focus-visible { outline: 2px solid color-mix(in oklab, var(--link) 72%, transparent); outline-offset: 2px; }
-@media (hover: hover) { nav a:not([aria-current]):hover { background: var(--hv); color: var(--ink); } .go:hover { background: color-mix(in oklab, var(--sel) 90%, light-dark(#000, #fff)); } }
-summary { display: none; }
-@media (min-width: 52.01rem) { details::details-content { content-visibility: visible; display: block; height: auto; } }
-@media (max-width: 52rem) {
-  .lay { display: block; }
-  aside { border-right: 0; border-bottom: 1px solid var(--ln); }
-  .rail { position: static; max-height: none; padding: .875rem 1rem; }
-  .brand { padding: 0; }
-  .go { min-height: 2.75rem; margin: 0; }
-  summary { display: flex; min-height: 2.75rem; align-items: center; color: var(--ink); font-weight: 500; cursor: pointer; }
-  summary::after { width: .5rem; height: .5rem; margin: -.25rem .25rem 0 auto; border: solid var(--mu); border-width: 0 1.5px 1.5px 0; content: ""; transform: rotate(45deg); }
-  details[open] summary::after { margin-top: .25rem; transform: rotate(225deg); }
-  nav a { min-height: 2.75rem; }
-  main { padding-top: 1.5rem; }
-  h1 { font-size: 1.625rem; }
-  img { padding: .5rem; }
-}
-</style>
-</head>
-<body>
-<div class="lay">
-<aside>
-<div class="rail">
-<a class="brand" href="./"><svg viewBox="0 0 34 24" fill="currentColor" aria-hidden="true"><rect x="4.5" y="1.5" width="2.6" height="4.2" rx="0.8"/><rect x="3" y="5" width="8" height="6.6" rx="1.4"/><path d="M1 12.6h14.4v6H4.6A3.6 3.6 0 0 1 1 15z"/><rect x="17" y="12.6" width="7.2" height="6" rx="1"/><rect x="25.8" y="12.6" width="7.2" height="6" rx="1"/><rect x="1" y="21" width="32" height="1.6" rx="0.8"/></svg>Pushboat <span>Preview</span></a>
-<a class="go" href="demo/index.html">Open the demo</a>
-<details open>
-<summary>All pages</summary>
-<nav aria-label="Pages">
-{% assign pages = "index:What it is|what-you-need:What you need first|setup:Set it up|first-ticket:Your first ticket|using-the-page:Using the page|project-rules:Your project's rules|integrations:Integrations|limits-and-tokens:Limits and tokens|security:Security|your-data:Your data|when-stuck:When something is stuck|commands:Commands|how-it-works:How it works" | split: "|" %}{% for one in pages %}{% assign part = one | split: ":" %}{% assign file = part[0] | append: ".md" %}<a href="{% if part[0] == "index" %}./{% else %}{{ part[0] }}.html{% endif %}"{% if page.name == file %} aria-current="page"{% endif %}>{{ part[1] }}</a>
-{% endfor %}</nav>
-</details>
-</div>
-</aside>
+{% include top.html %}
+{% assign last = nil %}{% assign found = false %}{% assign prev = nil %}{% assign next = nil %}{% assign where = "" %}{% for group in site.data.pages %}{% for one in group.pages %}{% assign file = one.file | append: ".md" %}{% if found and next == nil %}{% assign next = one %}{% endif %}{% if page.name == file %}{% assign found = true %}{% assign prev = last %}{% assign where = group.title %}{% endif %}{% assign last = one %}{% endfor %}{% endfor %}
+<div class="cols">
+{% include list.html %}
 <main>
-<p class="note"><strong>This is a preview.</strong> The demo works now. Pushboat itself cannot be installed yet, and nobody has followed these pages on a fresh Mac. Tell us what is unclear in <a href="https://github.com/patrickjraymond/pushboat/issues">an issue on GitHub</a>.</p>
+<details class="menu"><summary>All pages</summary>{% include list.html %}</details>
+<p class="where">{{ where }}</p>
 {{ content | replace: "<table>", '<div class="tw"><table>' | replace: "</table>", "</table></div>" }}
+<nav class="pager" aria-label="Previous and next">{% if prev %}<a class="prev" href="{{ prev.file }}.html"><small>Previous</small>{{ prev.title }}</a>{% else %}<a class="prev" href="./"><small>Previous</small>Front page</a>{% endif %}{% if next %}<a class="next" href="{{ next.file }}.html"><small>Next</small>{{ next.title }}</a>{% else %}<a class="next" href="demo/index.html"><small>See it at work</small>Open the demo</a>{% endif %}</nav>
+<p class="foot"><a href="https://github.com/patrickjraymond/pushboat/blob/preview/docs/{{ page.name }}">See this page on GitHub</a><a href="https://github.com/patrickjraymond/pushboat/issues">Tell us what is not clear</a></p>
 </main>
 </div>
-<script>if (matchMedia('(max-width: 52rem)').matches) document.querySelector('details').open = false;</script>
 </body>
 </html>

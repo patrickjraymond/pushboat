@@ -1,118 +1,131 @@
 # How it works
 
-For people who want to change Pushboat or check what it does. The contract every part is written to, `docs/design.md`, comes with the code.
+This page is for people who want to change Pushboat or check what it does. You do not need it to use Pushboat. The full design is in `docs/design.md`, which comes with the code.
 
-## The two drawings
+## The parts
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="assets/parts-dark.svg">
-<img alt="Everything runs on your Mac and reaches out to three services" src="assets/parts-light.svg">
+<img alt="The parts of Pushboat on your Mac, and the services that they connect to" src="assets/parts-light.svg">
 </picture>
 
-One background program holds three things: the belt, which decides each ticket's next step, the page, and the history file. Each lane is a folder with one agent in it. The program reaches GitHub, your tickets and, through the agents, Claude.
+Pushboat is one program that runs in the background. It has three parts. The belt decides the next step of each ticket. The page shows you the work and takes your answers. The history file stores what happened.
+
+Each lane is a folder with one agent in it. The program connects to GitHub and to your tickets, and the agents connect to Claude.
+
+## The path of a ticket
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="assets/ticket-path-dark.svg">
-<img alt="A ticket goes from Ready to a writer, a check, a review and a merge" src="assets/ticket-path-light.svg">
+<img alt="The path of a ticket, from ready to merged, and what happens when it stops" src="assets/ticket-path-light.svg">
 </picture>
 
-The top row is a ticket that goes well. The bottom row is what happens when one stops: code first, one investigation next, you last.
+The top row shows a ticket without problems. The bottom row shows a ticket that stops. Pushboat first tries to correct the problem with fixed rules in the code. If that does not work, it starts one investigation. It asks you last.
 
-## The rules it is built to
+## The rules of the code
 
-- Python 3.11 or later with its standard library only. The page is plain HTML, CSS and JavaScript with no build step.
-- One process and one page. No model runs in the loop.
-- The belt decides and a world acts. The belt never calls a tracker, git or a model, so the same belt runs against real services, in the tests and in the demo.
-- What comes from outside is checked where it comes in: a ticket's text, a file name, a model's answer, a request to the page.
-- A step that can be cut off halfway can be run again and ends the same way.
+- Pushboat uses Python 3.11 or later and only the standard library. The page is plain HTML, CSS and JavaScript, and it has no build step.
+- There is one process and one page. The main loop does not use a model.
+- The belt only makes decisions. It does not call GitHub, Linear, git or a model itself. For this reason, the same belt can run with the real services, in the tests and in the demo.
+- Pushboat checks everything that comes from outside at the point where it arrives. This includes the text of a ticket, a file name, the answer of a model and a request to the page.
+- If something interrupts a step, Pushboat can do the step again and get the same result.
 
 ## One sweep
 
-The program sweeps every 30 seconds on one thread, so two sweeps cannot meet. A lock file makes sure only one copy of the program runs.
+Every 30 seconds, Pushboat checks all the work and takes the next steps. We call this a sweep. Sweeps run in one thread, so two sweeps cannot run at the same time. A lock file makes sure that only one copy of Pushboat runs.
 
-1. **Read.** Tickets and pull requests are read again when the last reading is 2 minutes old, or at once after Pushboat wrote to them. Releases are read every 10 minutes. The main branch and the `pushboat/` branches are fetched into Pushboat's own copy of the repository, and the project's rules are read again when the main branch moved.
-2. **Move.** Each ticket that holds a lane moves one step if that step is done: write, publish, check, review, merge. The record of each ticket is saved after every step.
-3. **Save what was left.** Work in a lane nobody is working in is committed.
-4. **Take answers.** Answers you pressed more than 20 seconds ago are acted on.
-5. **Look at every ticket.** The belt names its state, finds that state's row in the table below and takes the row's step when it is due and a lane is free. A gap of more than 5 minutes between two sweeps was sleep, and counts against no ticket.
-6. **Look at the whole line.** If tickets wait and nothing has merged for three working hours, one stopped ticket runs again. If a lane is free and nothing may start, you are told once. If lining up work is on and fewer than 3 tickets can start, the backlog is planned.
-7. **Publish.** A snapshot is made for the page. The page is given the last finished snapshot and never waits for a sweep.
+1. **Read.** Pushboat reads the tickets and the pull requests again if the last reading is 2 minutes old. After it writes to them, it reads them immediately. It reads the releases every 10 minutes. It also fetches the main branch and the `pushboat/` branches into its own copy of the repository. If the main branch moved, it reads the project's rules again.
+2. **Move the tickets.** Each ticket in a lane moves to its next step if the current step is done. The steps are write, publish, check, review and merge. Pushboat saves the state of each ticket after every step.
+3. **Save the work.** If a lane has work but no agent, Pushboat commits the work.
+4. **Act on your answers.** Pushboat acts on the answers that you gave more than 20 seconds ago.
+5. **Look at each ticket.** The belt finds the state of each ticket in the table below. It takes the step for that state when the waiting time is over and a lane is free. If more than 5 minutes passed between two sweeps, the Mac was asleep. That time does not count against any ticket.
+6. **Look at the queue.** If tickets wait and nothing merged for three working hours, Pushboat runs one stopped ticket again. If a lane is free but no ticket can start, it tells you once. If fewer than 3 tickets can start, it can also plan new tickets from the backlog. You must turn this on in Settings.
+7. **Update the page.** Pushboat makes a copy of the current state for the page. The page always shows the last complete copy, so it does not wait for a sweep.
 
-Beside the sweep, one thread reads this Mac every 10 seconds and keeps one row for every 5 minutes, and one reads new lines of Claude Code's logs.
+Two other threads run at the same time. One reads the state of your Mac every 10 seconds and saves one row for every 5 minutes. The other reads new lines in Claude Code's logs.
 
-Agents and checks are processes of their own that outlive the program. Each leaves its exit code in a file, so a restarted program reads how a run ended.
+The agents and the checks are separate processes, and they continue when Pushboat stops. Each one writes its exit code to a file. When Pushboat starts again, it reads that file to find out how the run ended.
 
 ## Every ticket state
 
-The belt puts each open ticket in one of these states and takes the step beside it. The first row that fits wins.
+The belt puts each open ticket in one of these states and does the step next to it. If more than one state is correct, the belt uses the one that is higher in the table.
 
-| State | Step | Waits first | Tries |
+| State | Step | Waiting time | Tries |
 | --- | --- | --- | --- |
-| over its time | Stop it, then investigate. The question is whether to split | | |
-| merged without the runner, or ended: merged | Tell the tracker it merged | | |
-| waits for the owner, blocked by another ticket, may not start | Nothing | | |
-| ready to start | Start | | |
-| the owner approved | Start | | 12 |
-| the owner answered, or its fix is done | Start | | 4 |
-| running, writing, and silent | Start again | 30 minutes | 1 |
-| running, conflicts with its base | Tell the writer to settle it | 5 minutes | 1 |
-| running, no check started | Start again | 10 minutes | 1 |
-| running, its change is over an hour old | Start again | | 1 |
-| running, anything else, and silent | Start again | 180 minutes | 1 |
-| conflicts with its base | Tell the writer to settle it | | 1 |
-| pull request closed | Ask: drop it? | | |
-| refused at the start | Start again | 10 minutes | 12 |
-| ended: waits for approval to merge | Ask: merge? | | |
-| ended: waits for approval to push | Ask: push? | | |
-| ended: report posted | Ask: is it enough? | | |
-| ended: nothing to change | Close the ticket | | |
-| stopped without a word, or ended in a way a fresh run can mend | Start again | | 1 |
-| ended: fix rounds used up, merge refused, too many handoffs | Investigate | | |
-| no run on record | Investigate | 240 minutes | |
-| anything else | Investigate, and note the new kind in the record | | |
+| The ticket is over its time limit | Stop it and investigate. The question is whether to split it | | |
+| Someone merged it without the runner, or it ended as merged | Tell the tracker that it merged | | |
+| It waits for you, another ticket blocks it, or it may not start | Do nothing | | |
+| It is ready | Start it | | |
+| You approved it | Start it | | 12 |
+| You answered a question, or its fix is done | Start it | | 4 |
+| It is running, the writer works, and it is silent | Start it again | 30 minutes | 1 |
+| It is running, and it conflicts with its base | Tell the writer to correct the conflict | 5 minutes | 1 |
+| It is running, and no check started | Start it again | 10 minutes | 1 |
+| It is running, and its change is more than an hour old | Start it again | | 1 |
+| It is running in another step, and it is silent | Start it again | 180 minutes | 1 |
+| It conflicts with its base | Tell the writer to correct the conflict | | 1 |
+| Someone closed the pull request | Ask you if it can drop the ticket | | |
+| Pushboat refused to start it | Start it again | 10 minutes | 12 |
+| It ended and waits for approval to merge | Ask you to approve the merge | | |
+| It ended and waits for approval to push | Ask you to approve the push | | |
+| It ended with a report | Ask you if the report is enough | | |
+| It ended with nothing to change | Close the ticket | | |
+| It stopped without a reason, or a new run can correct the problem | Start it again | | 1 |
+| It ended because the fix rounds were used up, GitHub refused the merge, or there were too many handoffs | Investigate | | |
+| There is no record of a run | Investigate | 240 minutes | |
+| Any other state | Investigate, and write the new state in the record | | |
 
-"Silent" means nothing about the ticket changed: not its pull request, not its checks, not its agent's output. A build or a test running under the agent is not silence.
+"Silent" means that nothing about the ticket changed: not its pull request, not its checks, and not the output of its agent. If the agent runs a build or a test, the ticket is not silent.
 
-**How a stop climbs.** Each level gets one go: code, for the tries in the table, then one investigation, then you. A try lost to an outage or to sleep does not count. When a stop has no question of its own, code goes round once more after 30 minutes before you hear of it.
+**Who tries first.** The code tries first, for the number of tries in the table. Then there is one investigation, and then Pushboat asks you. A try does not count if a service was down or the Mac was asleep. If Pushboat has no clear question for you, the code tries one more time after 30 minutes.
 
-**What an investigation can decide.** One model call with no tools is given how the ticket stopped, the ticket, trusted comments, the agent's last report and the end of its log. It answers with one of four:
+**What an investigation can decide.** An investigation is one call to a model that has no tools. The model gets the ticket, the reason why it stopped, the trusted comments, the agent's last report and the end of its log. It gives one of these four answers:
 
-| Decision | What Pushboat does |
+| Answer | What Pushboat does |
 | --- | --- |
-| restart | Starts a writer again with a note that says what went wrong |
-| split | Asks you whether to split the ticket into the parts it named |
-| fix | Files a new ready ticket for something outside this one, such as a broken check, and makes this ticket wait for it. Never for a ticket that was itself filed this way |
-| ask | Asks you one question with the answer it recommends |
+| restart | It starts a writer again, with a note that explains the problem |
+| split | It asks you if it can split the ticket into the parts that the model named |
+| fix | It creates a new ready ticket for a problem outside this ticket, such as a broken check. This ticket then waits for the new one. A ticket that came from an investigation cannot create another one |
+| ask | It asks you one question and shows you the answer that the model recommends |
 
 ## How a run can end
 
-A run ends in exactly one of these, and the table above has a row for each: merged; merged, a part not done; report posted; nothing to change; waits for approval to merge; waits for approval to push; fix rounds used up; merge refused; check not finished; check could not run; review gave no verdict; conflicts with its base; base not merged in; writer stopped early; too many handoffs; GitHub lost; agent not signed in; stopped.
+Each run ends in one of these ways. The table above has a row for each of them.
+
+- **It worked:** merged, merged but a part is not done, report posted, or nothing to change.
+- **It waits for you:** waits for approval to merge, or waits for approval to push.
+- **The change has a problem:** fix rounds used up, merge refused, conflicts with its base, or base not merged in.
+- **The check or the review has a problem:** check not finished, check could not run, or review gave no verdict.
+- **The agent has a problem:** writer stopped early, too many handoffs, or agent not signed in.
+- **Something else happened:** GitHub lost, or stopped.
 
 ## Git
 
-Pushboat keeps a bare copy of the repository in its settings folder. A lane is a clone of that copy whose push address is not an address. Your own git settings reach none of Pushboat's git calls. Before every git call inside a lane, the lane's git settings are written fresh, and hooks, file watchers and signing are switched off for the call. Everything that needs a sign-in happens in the copy. What a change touches is read there, never from what an agent says.
+Pushboat keeps a bare copy of your repository in its settings folder. Each lane is a clone of that copy, and its push address is not a real address. All the work that needs a sign-in happens in the bare copy. Pushboat also looks there to find out what a change touches, because it does not trust what an agent says about that.
 
-## Where things live in the repository
+Pushboat does not use your own git settings. Before each git call in a lane, it writes the git settings of that lane again. It also turns off hooks, file watchers and signatures for that call.
 
-The code is not public yet. This is where things will be.
+## Where things are in the repository
+
+The code is not public yet. After the release, you can find these things here:
 
 | What | Where |
 | --- | --- |
-| How it is built | `docs/design.md` |
-| Decisions, numbered, each with its reason | `docs/decisions/` |
-| The release file's shape | `docs/release-file.md` |
-| The tests | `tests/`, run with `python3 tests/run.py` |
-| Where the build stands | `PROGRESS.md` |
+| The design | `docs/design.md` |
+| The decisions, with a number and a reason for each | `docs/decisions/` |
+| The format of the release file | `docs/release-file.md` |
+| The tests | `tests/`. Run them with `python3 tests/run.py` |
+| The progress of the work | `PROGRESS.md` |
 
 ## Credits and license
 
-Pushboat is under the MIT license, copyright 2026 Patrick Raymond.
+Pushboat is under the MIT license, copyright 2026 Patrick Raymond. It uses work and ideas from these projects:
 
-- **pstack.** The default writer method, `pushboat/prompts/method.md`, was written for Pushboat from the ideas in pstack, which is under the MIT license, copyright 2026 Lauren Tan and Michael Denyer.
-- **Arc UI.** The page's type sizes, spacing, corners, shadows, easing, grays and the shapes of its controls come from Arc UI, under the MIT license, copyright 2026 Elia Kuratli.
-- **Inter and Geist.** The page's two fonts, unchanged, under the SIL Open Font License 1.1. Each license ships beside its font.
-- **minitart.** Its documentation was read to learn how complete and candid such pages should be. None of its code or text is used.
+- **pstack.** The default instructions for a writer are in `pushboat/prompts/method.md`. We wrote them for Pushboat, with ideas from pstack. pstack is under the MIT license, copyright 2026 Lauren Tan and Michael Denyer.
+- **Arc UI.** The look of the page comes from Arc UI: its type sizes, spaces, corners, shadows, motion, grays and the shapes of its controls. Arc UI is under the MIT license, copyright 2026 Elia Kuratli.
+- **Inter and Geist.** These are the two fonts of the page. We did not change them. They are under the SIL Open Font License 1.1, and each license file is next to its font.
+- **minitart.** We read its documentation as an example of complete and honest pages. Pushboat does not use its code or its text.
 
-The full license texts are in `THIRD-PARTY.md`.
+The full text of each license is in `THIRD-PARTY.md`.
 
-Pushboat installs no other library. At run time it calls programs that are already on your Mac or that you installed: git, GitHub's command-line tool, Claude Code, Tailscale if you use it, and macOS's own `launchctl`, `security`, `osascript`, `caffeinate`, `lsof`, `ps`, `sysctl`, `vm_stat`, `openssl` and `open`.
+Pushboat does not install any other library. It uses programs that are already on your Mac or that you installed: git, GitHub's command-line tool, Claude Code and, if you want it, Tailscale. It also uses these programs from macOS: `launchctl`, `security`, `osascript`, `caffeinate`, `lsof`, `ps`, `sysctl`, `vm_stat`, `openssl` and `open`.

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Pushboat runs coding agents on your Mac. You mark a ticket as ready, and it writes, checks, reviews and merges the change.">
+<title>{% if page.name == "index.md" %}Pushboat{% else %}{{ page.title }} · Pushboat{% endif %}</title>
+<link rel="icon" href="demo/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<p class="strip">This is a preview. The demo works, but you cannot install Pushboat yet.</p>
+<header class="top"><div>
+<a class="brand" href="./"><svg viewBox="0 0 34 24" fill="currentColor" aria-hidden="true"><rect x="4.5" y="1.5" width="2.6" height="4.2" rx="0.8"/><rect x="3" y="5" width="8" height="6.6" rx="1.4"/><path d="M1 12.6h14.4v6H4.6A3.6 3.6 0 0 1 1 15z"/><rect x="17" y="12.6" width="7.2" height="6" rx="1"/><rect x="25.8" y="12.6" width="7.2" height="6" rx="1"/><rect x="1" y="21" width="32" height="1.6" rx="0.8"/></svg>Pushboat</a>
+<nav aria-label="Site"><a href="start.html"{% if page.name != "index.md" and page.name != "security.md" %} aria-current="true"{% endif %}>Docs</a><a href="security.html"{% if page.name == "security.md" %} aria-current="page"{% endif %}>Security</a><a href="https://github.com/patrickjraymond/pushboat">GitHub</a></nav>
+</div></header>

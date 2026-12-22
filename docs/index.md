@@ -1,83 +1,79 @@
-# Pushboat
+---
+layout: front
+title: Pushboat
+---
+<section class="hero" markdown="1">
 
-Pushboat runs coding agents on your Mac and takes tickets from Ready to merged.
+# Pushboat runs coding agents on your Mac
 
-It is one background program and one page. It is open source under the MIT license. It has no server of ours behind it and no account with us.
+You mark a ticket as ready. A Claude Code agent writes the change, your tests run, and a second agent reviews the result. Then Pushboat merges the change, or it asks you first.
+{: .lead}
 
-Pushboat is free and comes as is, with no warranty. It runs agents that change your code, so try it first on a project you can afford to break.
+[Open the demo](demo/index.html){: .go} [Read the docs](start.md){: .quiet}
+{: .acts}
 
-## What it does
+</section>
 
-You mark a ticket Ready. Pushboat gives it to a Claude Code agent in a work folder of its own, called a lane. The agent writes the change and commits it. Pushboat then pushes the branch, opens the pull request, waits for the project's check, has a second agent review the change, and merges it or asks you first.
+<div class="pic">{% include shot.html %}</div>
 
-When a ticket stops, code decides what happens next from a table. If that does not settle it, one model call with no tools looks for the cause. Only after that are you asked, with one question and a recommended answer.
+<section class="does" markdown="1">
+<div markdown="1">
 
-The page shows what is running and what needs you. No chat session watches the agents, so none uses tokens to watch.
+## What happens to a ticket
 
-[How it works](how-it-works.md) has the two drawings of this.
+Pushboat gives each ticket its own copy of your project. That copy is called a lane. An agent writes the change in the lane and commits it. Then Pushboat pushes the branch, opens the pull request, and waits for your tests.
 
-## Who it suits
+Sometimes a ticket stops. For example, the agent crashes, or a check does not finish. Pushboat first tries to correct this itself, usually with a new run. If that does not work, it asks a model to find the cause. It asks you only if the ticket is still stuck, and it always suggests an answer.
 
-- You have a project in a git repository on GitHub.
-- The project has a command that checks a change, such as its tests.
+You can see all of this on one page. No chat has to stay open to watch the agents, so you do not spend tokens on that.
+
+</div>
+<div class="art"><div class="on-wide">{% include drawing.html name="ticket-path" alt="The path of a ticket, from ready to merged, and what happens when it stops" %}</div><div class="on-phone">{% include drawing.html name="ticket-path-phone" alt="The path of a ticket, from ready to merged, and what happens when it stops" %}</div></div>
+</section>
+
+<section class="two" markdown="1">
+<div markdown="1">
+
+## Pushboat is a good fit if
+
+- Your project is in a git repository on GitHub.
+- You have a command that tests a change, or GitHub runs your checks.
 - Your tickets are in GitHub Issues or in Linear.
-- You use Claude Code and have a Mac that can stay on.
-- Your tickets are small and say what done looks like.
+- You use Claude Code, and your Mac can stay on.
+- Your tickets are small, and each one says what the result must be.
 
-## Who it does not suit
+</div>
+<div markdown="1">
 
-- A project with no check. Pushboat refuses to start a ticket when the project has neither a check command nor checks on GitHub.
-- Code that is not on GitHub. GitHub is the only host it knows.
-- Windows or Linux. It uses macOS's own tools for its background job, its Keychain and its notifications.
-- More than one repository in one install, or lanes on more than one Mac.
-- Anyone who needs each agent sealed in a box. Pushboat does not do that. [Security](security.md) says what an agent can reach.
+## It is not a good fit if
 
-## What it will not do
+- Your project has no tests or other checks. Pushboat does not start a ticket if it cannot check the result.
+- Your code is not on GitHub.
+- You use Windows or Linux. Pushboat needs tools that are part of macOS.
+- You want one install for more than one repository, or lanes on more than one Mac.
+- You want each agent in a sealed sandbox. Pushboat does not do that, and [Security](security.md) tells you what an agent can reach.
 
-- It does not make releases. It can show the steps of a release your project builds itself, and it holds no release key.
-- It does not let an agent push or merge. Pushboat does both.
-- The page cannot run a command you type and cannot change your project's rules.
-- It sends nothing to its authors. It talks to GitHub, to Linear if you use it, to Claude through Claude Code, and to Tailscale if you turn on phone access.
+</div>
+</section>
 
-## Try it
+<section class="two" markdown="1">
+<div markdown="1">
 
-**The hosted demo.** The real page, running on a made-up project, with nothing behind it. [Open the demo](demo/index.html).
+## What Pushboat does not do
 
-The menu called Situation switches between six moments: Questions waiting, All running, Nothing can start, Claude limit reached, GitHub offline and Nothing to do. It is at the lower left, or at the top on a phone. Every control works. A reload starts the project over and keeps your color, look and text size. The project is made up, so its links to GitHub lead nowhere.
+- It does not make releases. It can show the steps of your release build, but it has no release key.
+- It does not let agents push or merge. Pushboat does that work itself.
+- The page cannot change your project's rules. It shows them, and you change them in your project.
+- It does not send data to its author. It connects to GitHub and Claude, and also to Linear and Tailscale if you use them.
 
-**The demo on your own Mac.** After the install in [Set it up](setup.md), this needs no account and no setup:
+</div>
+<div markdown="1">
 
-```sh
-pushboat demo
-```
+## Before you try it
 
-```
-The demo is at http://127.0.0.1:4871/. Press Ctrl-C to close it.
-```
+Pushboat is free and open source, under the MIT license. It runs on your Mac. There is no Pushboat server, and you do not need a Pushboat account.
 
-It opens in your browser. If port 4871 is taken it uses the next free one and prints that address.
+The agents change real code. Pushboat comes as is, with no warranty, so start with a project that you can afford to break.
 
-**Where your tokens went.** This reads Claude Code's own logs on your Mac and writes nothing:
-
-```sh
-pushboat profile
-```
-
-It prints the tokens of the last 14 days by kind and by model, your biggest chats, and where re-reading came from.
-
-## The pages
-
-| Page | What it answers |
-| --- | --- |
-| [What you need first](what-you-need.md) | The Mac, the tools, the accounts, and what costs money |
-| [Set it up](setup.md) | Every step, and everything it changes on your Mac and on GitHub |
-| [Your first ticket](first-ticket.md) | What a ticket needs, and what happens from Ready to merged |
-| [Using the page](using-the-page.md) | Each view, and answering, undoing, pausing and parking |
-| [Your project's rules](project-rules.md) | The files in `.pushboat` |
-| [Integrations](integrations.md) | GitHub, Linear, Claude Code and Tailscale |
-| [Limits and tokens](limits-and-tokens.md) | When it stops by itself and what it counts |
-| [Security](security.md) | What an agent can reach, and what Pushboat does not protect against |
-| [Your data](your-data.md) | Every file it writes, and how to update, stop and remove it |
-| [When something is stuck](when-stuck.md) | What you see, why, and what to do |
-| [Commands](commands.md) | All seven |
-| [How it works](how-it-works.md) | Every ticket state and one sweep, for contributors |
+</div>
+</section>
