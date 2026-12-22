@@ -1,6 +1,6 @@
 # How it works
 
-For people who want to change Pushboat or check what it does. The contract every part is written to is `docs/design.md` in the repository.
+For people who want to change Pushboat or check what it does. The contract every part is written to, `docs/design.md`, comes with the code.
 
 ## The two drawings
 

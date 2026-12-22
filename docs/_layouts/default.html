@@ -52,6 +52,8 @@ summary { display: none; }
   .brand { padding: 0; }
   .go { min-height: 2.75rem; margin: 0; }
   summary { display: flex; min-height: 2.75rem; align-items: center; color: var(--ink); font-weight: 500; cursor: pointer; }
+  summary::after { width: .5rem; height: .5rem; margin: -.25rem .25rem 0 auto; border: solid var(--mu); border-width: 0 1.5px 1.5px 0; content: ""; transform: rotate(45deg); }
+  details[open] summary::after { margin-top: .25rem; transform: rotate(225deg); }
   nav a { min-height: 2.75rem; }
   main { padding-top: 1.5rem; }
   h1 { font-size: 1.625rem; }
