@@ -256,3 +256,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Nothing You Could Do
+
+The signature on the front page of the site uses `docs/assets/font/NothingYouCouldDo.ttf`, unchanged, from https://github.com/google/fonts. Copyright (c) 2010, Kimberly Geswein. It is under the SIL Open Font License, Version 1.1, and that license is beside it in `NothingYouCouldDo-OFL.txt`.

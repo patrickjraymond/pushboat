@@ -1,5 +1,6 @@
 /* The app's own colors, type and corners (pushboat/page/static/style.css). The fonts are the demo's files. Nothing comes from another site. */
 @font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(../demo/font/Inter.woff2) format("woff2"); }
+@font-face { font-family: "Nothing You Could Do"; font-display: swap; src: url(font/NothingYouCouldDo.ttf) format("truetype"); }
 @font-face { font-family: "Geist"; font-weight: 100 900; font-display: swap; src: url(../demo/font/Geist.woff2) format("woff2"); }
 :root { color-scheme: light dark; --page: light-dark(oklch(99.2% 0 0), oklch(16.5% .002 286)); --bg: light-dark(#fff, oklch(19.5% .002 286)); --hv: light-dark(oklch(97.2% 0 0), oklch(23.5% .002 286)); --ink: light-dark(oklch(20.5% 0 0), oklch(94% 0 0)); --tx: light-dark(oklch(40% 0 0), oklch(80% 0 0)); --mu: light-dark(oklch(52% 0 0), oklch(67% 0 0)); --ln: light-dark(oklch(94.4% 0 0), oklch(26.5% .002 286)); --ln2: light-dark(oklch(88.5% 0 0), oklch(33% .002 286)); --link: light-dark(#14594C, #8ED2C0); --sel: light-dark(#14594C, #1D6B5A); --soft: light-dark(color-mix(in oklab, var(--link) 8%, var(--bg)), color-mix(in oklab, var(--link) 14%, var(--bg))); }
 *, ::before, ::after { box-sizing: border-box; min-width: 0; }
@@ -52,3 +53,4 @@ picture { display: block; margin: 1rem 0; padding: 1rem; overflow-x: auto; borde
   .top > div { padding: 0 1rem; } .top nav { gap: 1.125rem; } h1 { font-size: 1.625rem; } .front { padding: 2.5rem 1rem 4rem; } .two { grid-template-columns: minmax(0, 1fr); } .does .art { padding: .5rem; } .front section { margin-top: 3rem; } .art { padding: .5rem; }
 }
 @media (max-width: 34rem) { picture img { min-width: 40rem; } .on-wide { display: none; } .on-phone { display: block; } .front .shot { max-width: 22rem; margin-inline: auto; } .pager { gap: .75rem; } .pager a { padding: .875rem 1rem; font-size: 1rem; } .front .acts > a { flex: 1; } }
+.why { max-width: 46rem; } .why p { font-size: 1.0625rem; line-height: 1.7; } .why .by { margin: 1.5rem 0 0; color: var(--ink); font: 400 2.25rem/1.4 "Nothing You Could Do", cursive; }

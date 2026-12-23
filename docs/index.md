@@ -16,6 +16,21 @@ You mark a ticket as ready. A Claude Code agent writes the change, your tests ru
 
 <div class="pic">{% include shot.html %}</div>
 
+<section class="why" markdown="1">
+
+## Why I built this
+
+I built Pushboat to help me solve a problem: My weekly Ultra allowance was vanishing fast. At first I was pleased with my progress, I was shipping iOS and macOS apps without an engineering team, that actually is amazing and we should take a moment to reflect on how incredible that really is. Then I thought, how does this scale? If I have to pause a few days after each release or go to API based spend with no subsidy, this was quickly going to become extremely expensive or extremely slow. I wanted to build fast, ship like I had a whole team. But I only had a MacBook Air with an M3 and 16GB of RAM. How could I squeeze more out of this setup? I can’t really run powerful local AI, cloud agents at scale are expensive so I needed something else.
+
+I worked through the analysis and realized that most of my token burn (like 95%+) was actually coming from using the model as a coordinator. I built a backlog and had a chat where I interacted with it and fed the backlog tasks to the model to build the product. I didn’t know that you could just build a program that would run your pipeline for you without having to invoke the model to do it. Consider my mind blown. I had some thoughts about how it should be possible to pack in every nook of the processor and RAM and thought of the parallel to the Kubernetes scheduler and decided that the only logical next step was to build out an app that would run this for me. I could keep building my backlog and then I could just feed it into this tool and the software comes out the other side.
+
+It’s possible that you will look at this and say this is all pretty obvious, but it wasn't obvious to me and it was actually helpful to learn step-by-step what was choking the pipeline, what was consuming my tokens and how it could be made more efficient. Hopefully this helps you understand it too and I hope it helps you build something awesome.
+
+Patrick
+{: .by}
+
+</section>
+
 <section class="does" markdown="1">
 <div markdown="1">
 
