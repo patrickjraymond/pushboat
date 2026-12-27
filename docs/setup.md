@@ -20,6 +20,19 @@ If you close the page, run `pushboat setup` again. Run it in the folder of your 
 
 If you see `Pushboat did not start.`, read the lines below it. They are the end of Pushboat's log.
 
+### Leave the background job on
+
+When setup opens, macOS can show a notice about background activity. It is about Pushboat's background job. Leave it on. Without this job, Pushboat does not run and its page does not open.
+
+If you turned it off, turn it on again:
+
+1. Open **System Settings**, **General**, **Login Items & Extensions**.
+2. Find the list of apps that can run in the background. In macOS 27, it is **Background App Activity**. In macOS 26, it is **App Background Activity**. In macOS 15, it is **Allow in the Background**.
+3. Turn on **pushboat**.
+4. If you did not finish setup, run `pushboat setup` in Terminal. If you did, run `pushboat start`. Both show the address of the page.
+
+### Go through the steps
+
 On each step, **Continue** is gray until the step is complete. The line beside it says what to do.
 
 ## 1. Sign in

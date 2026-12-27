@@ -133,6 +133,8 @@ pushboat status
 | "Pushboat keeps failing to start." | Read the last lines of its log. Make sure that no other program uses port 4870 |
 | "Pushboat is running and does not answer." | Run `pushboat stop`, then `pushboat start` |
 
+If `pushboat start` does not help, macOS can have the background job turned off. [Set it up](setup.md#leave-the-background-job-on) shows how to turn it on again.
+
 Your agents and checks continue while Pushboat is down. When it starts again, it finds them.
 
 ## The checkup shows a warning
