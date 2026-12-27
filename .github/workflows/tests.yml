@@ -1,0 +1,35 @@
+name: Tests
+# All tests, on four Macs at the same time. One of these Macs has three cores, and alone it needs more than an hour.
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  tests:
+    name: Tests on a Mac, ${{ matrix.part }}
+    runs-on: macos-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: the merge line
+            run: tests.test_line.OneAtATime tests.test_line.Groups tests.test_line.WhatNoAgentCanEnd tests.test_line.AStepThatFails
+          - part: with nobody there
+            run: tests.test_open_points tests.test_nobody_watches tests.test_runner_killed
+          - part: the runner
+            run: tests.test_runner.Trust tests.test_runner
+          - part: all the others
+            run: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - run: python3 --version
+      - name: The long ones
+        if: matrix.run != ''
+        env: { RUN: "${{ matrix.run }}" }
+        run: printf '%s\n' $RUN | xargs -P 3 -I{} python3 -m unittest -v {}
+      - name: The others, and each new test file
+        if: matrix.run == ''
+        run: python3 -u tests/run.py $(ls tests | sed -n 's/^\(test_.*\)\.py$/\1/p' | grep -v -x -E 'test_(line|open_points|nobody_watches|runner_killed|runner)')

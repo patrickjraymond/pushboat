@@ -1,0 +1,1 @@
+<nav class="list" aria-label="Pages">{% assign groups = site.data.pages %}{% for group in groups %}<section><h2>{{ group.title }}</h2>{% for one in group.pages %}{% assign file = one.file | append: ".md" %}<a href="{{ one.file }}.html"{% if page.name == file %} aria-current="page"{% endif %}>{{ one.title }}</a>{% endfor %}</section>{% endfor %}</nav>

@@ -1,0 +1,22 @@
+name: A problem
+description: Something does not work, or setup stops.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "What did you do, what did you see, and what did you expect?" }
+    validations: { required: true }
+  - type: textarea
+    id: status
+    attributes: { label: Output of pushboat status, description: "Run `pushboat status` in Terminal. Read the output first, because it can hold the titles of your issues.", render: text }
+  - type: input
+    id: version
+    attributes: { label: Pushboat version, description: It is in the sidebar., placeholder: 0.3.0 }
+    validations: { required: true }
+  - type: input
+    id: macos
+    attributes: { label: macOS version, placeholder: "27.2" }
+    validations: { required: true }
+  - type: dropdown
+    id: source
+    attributes: { label: Where your issues are, options: [GitHub Issues, Linear] }

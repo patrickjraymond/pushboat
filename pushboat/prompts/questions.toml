@@ -1,0 +1,53 @@
+# The words of every question Pushboat asks its owner. To change them, copy this file to
+# ~/Library/Application Support/Pushboat/prompts/questions.toml and edit the copy.
+# Each button is a label and the answer it gives. The first button is the recommended one.
+
+[merge]
+question = "Merge “{title}”?"
+body = "{ticket} passed {passed}. {why}"
+buttons = [["Merge", "pick"], ["Send back", "start"], ["Hold", "park"]]
+
+[part]
+question = "Build the rest of “{title}” first?"
+body = "{why} {ticket} passed {passed} without these parts. If you merge it now, its issue closes."
+buttons = [["Build the rest", "start"], ["Merge as it is", "pick"], ["Hold", "park"]]
+
+[push]
+question = "Let “{title}” change what GitHub runs?"
+body = "{ticket} changes {why}. GitHub runs those files as soon as they are pushed, before anyone reviews them. Its work is saved on this Mac."
+buttons = [["Push it", "pick"], ["Hold", "park"]]
+
+[split]
+question = "Split “{title}” into smaller issues?"
+body = "It went {state}. Its work is saved. {why}"
+buttons = [["Split it", "pick"], ["Run it again", "start"]]
+
+[choice]
+question = "{asked}"
+body = "{why} Recommended: {pick}"
+buttons = [["Do that", "pick"], ["Run it again", "start"], ["Park", "park"]]
+
+[closed]
+question = "Drop “{title}”?"
+body = "The pull request of {ticket} was closed without merging."
+buttons = [["Drop it", "pick"], ["Run it again", "start"]]
+
+[report]
+question = "Is the report on “{title}” enough?"
+body = "The answer is written on {ticket}. No code was changed."
+buttons = [["Close it", "pick"], ["Run it again", "start"]]
+
+[dropped]
+question = "Start “{title}” without what was in front of it?"
+body = "{why} was canceled, and {ticket} waited for it. The work that it builds on may not be there."
+buttons = [["Hold", "park"], ["Start it", "pick"]]
+
+[stuck]
+question = "Start “{title}” again?"
+body = "{ticket} stopped the same way twice: {why}."
+buttons = [["Run it again", "start"], ["Park", "park"]]
+
+[idle]
+question = "Waiting issues need something first."
+body = "Issues marked ready that cannot start: {count}. The queue says why."
+buttons = []

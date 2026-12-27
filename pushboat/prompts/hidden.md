@@ -1,0 +1,3 @@
+- Make temporary files in `$TMPDIR`, for example with `mktemp "$TMPDIR/name.XXXXXX"`. `/tmp` is closed.
+- You cannot list other programs. `ps`, `pgrep` and `lsof` fail.
+- The home folder is new and empty, and it is removed after this run.

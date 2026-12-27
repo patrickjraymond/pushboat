@@ -1,0 +1,16 @@
+{% include top.html %}
+{% assign last = nil %}{% assign found = false %}{% assign prev = nil %}{% assign next = nil %}{% assign where = "" %}{% for group in site.data.pages %}{% for one in group.pages %}{% assign file = one.file | append: ".md" %}{% if found and next == nil %}{% assign next = one %}{% endif %}{% if page.name == file %}{% assign found = true %}{% assign prev = last %}{% assign where = group.title %}{% endif %}{% assign last = one %}{% endfor %}{% endfor %}
+<div class="cols">
+{% include list.html %}
+<main>
+<details class="menu"><summary>All pages</summary>{% include list.html %}</details>
+<p class="where">{{ where }}</p>
+{{ content | replace: "<table>", '<div class="tw"><table>' | replace: "</table>", "</table></div>" }}
+<nav class="pager" aria-label="Previous and next">{% if prev %}<a class="prev" href="{{ prev.file }}.html"><small>Previous</small>{{ prev.title }}</a>{% else %}<a class="prev" href="./"><small>Previous</small>Front page</a>{% endif %}{% if next %}<a class="next" href="{{ next.file }}.html"><small>Next</small>{{ next.title }}</a>{% else %}<a class="next" href="demo/index.html"><small>See it at work</small>Open the demo</a>{% endif %}</nav>
+<p class="foot"><a href="https://github.com/patrickjraymond/pushboat/blob/main/docs/{{ page.name }}">See this page on GitHub</a><a href="https://github.com/patrickjraymond/pushboat/issues">Tell us what is not clear</a></p>
+<p class="own">Pushboat is an independent project. Anthropic did not make it and does not endorse it. Claude and Claude Code are products of Anthropic.</p>
+</main>
+</div>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "74006a5865fc4054ad5a7de250f9726b"}'></script>
+</body>
+</html>

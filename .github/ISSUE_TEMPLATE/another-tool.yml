@@ -1,0 +1,19 @@
+name: Another tool
+description: "You keep your issues in a tool that Pushboat cannot read yet, for example Jira, Trello or Notion."
+labels: [another tool]
+body:
+  - type: input
+    id: tool
+    attributes: { label: Which tool }
+    validations: { required: true }
+  - type: textarea
+    id: how
+    attributes: { label: How you use it, description: "Which status or label means that an issue is ready? Who can set it?" }
+    validations: { required: true }
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Help
+      options:
+        - label: I can try a first version
+        - label: I want to write it

@@ -1,0 +1,2 @@
+# `git archive`, and so every release and every copy made from it, writes its commit into BUILD
+pushboat/__init__.py export-subst

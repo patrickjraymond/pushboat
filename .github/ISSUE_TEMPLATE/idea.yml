@@ -1,0 +1,11 @@
+name: An idea
+description: Something that Pushboat could do.
+labels: [idea]
+body:
+  - type: textarea
+    id: want
+    attributes: { label: What you want to do }
+    validations: { required: true }
+  - type: textarea
+    id: today
+    attributes: { label: What you do today without it }

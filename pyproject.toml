@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pushboat"
+description = "Runs coding agents on your Mac and takes issues from ready to merged."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dynamic = ["version"]
+dependencies = []
+
+[project.scripts]
+pushboat = "pushboat.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "pushboat.VERSION" }
+
+[tool.setuptools.packages.find]
+include = ["pushboat*"]
+
+[tool.setuptools.package-data]
+pushboat = ["page/static/**/*", "prompts/*"]

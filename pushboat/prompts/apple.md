@@ -1,0 +1,3 @@
+- macOS starts no sandbox inside another, and Swift and Xcode start their own. Turn theirs off, also where a script of the project calls them:
+  - `swift build`, `swift run` and `swift test`: add `--disable-sandbox`.
+  - `xcodebuild`: add `-IDEPackageSupportDisableManifestSandbox=1 -IDEPackageSupportDisablePluginExecutionSandbox=1 OTHER_SWIFT_FLAGS='$(inherited) -disable-sandbox'`.
