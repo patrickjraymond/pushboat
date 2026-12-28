@@ -82,7 +82,7 @@ Pushboat has a skill too. The [issue skill](issue-skill.md) takes your idea or y
 
 You know what the product must do, and you can see when it is wrong. Pushboat adds the steps that a team does around the code, in the same order each time.
 
-<div class="tw">
+<div class="tw" markdown="1">
 
 | Pushboat needs | What you get from it |
 | --- | --- |
